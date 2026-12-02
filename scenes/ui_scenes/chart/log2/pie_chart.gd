@@ -37,6 +37,8 @@ func _generate_slices(dict: Dictionary):
 
 		var from_minutes = (from_hh * 60 + from_mm) 
 		var to_minutes = (to_hh * 60 + to_mm)
+		if to_minutes == 1439:
+			to_minutes = 1440  # 23:59 means "until midnight" (same as in the statistics)
 
 		var from = from_minutes / 1440.0
 		var to = to_minutes / 1440.0
@@ -59,6 +61,7 @@ func _generate_slices(dict: Dictionary):
 			var label = Data.set2[a].label
 
 			slices.append({
+				"id": a,
 				"from": from_rad,
 				"to": to_rad,
 				"duration": duration,
@@ -72,32 +75,90 @@ func _generate_slices(dict: Dictionary):
 # Important, is called automatically when Control node enters tree
 func _draw() -> void:
 	var center = size / 2
-	var base_radius = self.max_radius
+	# radius adapts to the available space so the labels always fit
+	var base_radius = min(self.max_radius, size.x * 0.18, size.y * 0.38)
 
-	var right_slices = []
-	var left_slices = []
 	for slice in slices:
 		var radius_sub = base_radius / (slice.num_subsegments)
 		var radius = base_radius - (radius_sub * (slice.depth))
-		
-		var mid = (slice.from + slice.to) * 0.5 - PI/2
-		if cos(mid) >= 0:
-			right_slices.append(slice)
-		else:
-			left_slices.append(slice)
-
 		var shadow = slice.color.darkened(0.1)
 		_draw_slice(center, radius + 4, slice.from, slice.to, shadow)
 		_draw_slice(center, radius, slice.from, slice.to, slice.color)
-		#_draw_text(slice, center, radius, i)
-		#OLD2_draw_text(slice, center, radius, slice.from, slice.to)
-		
-	# draw text
-	for i in range(right_slices.size()):
-		_draw_text(right_slices[i], center, base_radius, i, right_slices.size())
-	for i in range(left_slices.size()):
-		_draw_text(left_slices[i], center, base_radius, i, left_slices.size())
-	
+
+	_draw_legend(center, base_radius)
+
+
+## One label per activity (total time of the day), placed on the side where
+## its biggest piece is. Labels are sorted by height so lines don't cross,
+## spread evenly, and shortened with "…" if they are too long.
+func _draw_legend(center: Vector2, base_radius: float) -> void:
+	if font == null or slices.is_empty():
+		return
+	var per_id := {}
+	for sl in slices:
+		var mins: float = sl.duration
+		if not per_id.has(sl.id):
+			per_id[sl.id] = {"label": sl.label, "color": sl.color, "minutes": 0.0, "best": -1.0, "angle": 0.0}
+		var e = per_id[sl.id]
+		e.minutes += mins
+		if mins > e.best:
+			e.best = mins
+			var diff = sl.to - sl.from
+			if diff < 0:
+				diff += TAU
+			e.angle = sl.from + diff * 0.5 - PI / 2
+	var left := []
+	var right := []
+	for id in per_id:
+		var e = per_id[id]
+		e["anchor"] = center + Vector2(cos(e.angle), sin(e.angle)) * base_radius
+		(right if cos(e.angle) >= 0 else left).append(e)
+	for side in [left, right]:
+		side.sort_custom(func(a, b): return a.anchor.y < b.anchor.y)
+	var fs: int = font_size
+	var row_h: float = fs * 1.7
+	var top: float = center.y - base_radius * 1.15
+	var bottom: float = center.y + base_radius * 1.15
+	var text_w: float = max(60.0, center.x - base_radius - 68.0)
+	for pair in [[left, false], [right, true]]:
+		var side: Array = pair[0]
+		var is_right: bool = pair[1]
+		var n := side.size()
+		if n == 0:
+			continue
+		var span: float = max(bottom - top, row_h * n)
+		var step: float = span / n
+		var y0: float = center.y - span * 0.5 + step * 0.5
+		for i in n:
+			var e = side[i]
+			var y: float = y0 + step * i
+			var mins := int(round(e.minutes))
+			var full := "%s %d:%02d" % [e.label, mins / 60, mins % 60]
+			var lfs: int = fs  # shrink the font a little before shortening the text
+			while lfs > 24 and font.get_string_size(full, HORIZONTAL_ALIGNMENT_LEFT, -1, lfs).x > text_w:
+				lfs -= 2
+			var txt := _fit_text(full, text_w, lfs)
+			var ts := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, lfs)
+			var elbow_x: float = center.x + (base_radius + 28.0) * (1.0 if is_right else -1.0)
+			var box_x: float = elbow_x + (12.0 if is_right else -26.0)
+			var tx: float = box_x + 22.0 if is_right else box_x - 8.0 - ts.x
+			var line_col: Color = Color(e.color, 0.8)
+			var outer: Vector2 = e.anchor + (e.anchor - center).normalized() * 12.0
+			draw_line(e.anchor, outer, line_col, 2.0, true)
+			draw_line(outer, Vector2(elbow_x, y), line_col, 2.0, true)
+			draw_rect(Rect2(Vector2(box_x, y - 7), Vector2(14, 14)), e.color)
+			draw_string(font, Vector2(tx, y + ts.y * 0.32), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, lfs, Data.color_font)
+
+
+func _fit_text(txt: String, max_w: float, fs: int) -> String:
+	if font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= max_w:
+		return txt
+	var t := txt
+	while t.length() > 2 and font.get_string_size(t + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_w:
+		t = t.substr(0, t.length() - 1)
+	return t + "…"
+
+
 func _draw_slice(center: Vector2, radius: float, from: float, to: float, color: Color):
 	var points: PackedVector2Array = []
 	points.append(center)
