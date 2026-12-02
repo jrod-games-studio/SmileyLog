@@ -1,0 +1,469 @@
+class_name UI
+extends RefCounted
+## Small helper library to build consistently styled UI from code.
+## All colors come from the Data palette, so every widget follows the theme.
+
+const RADIUS := 36
+const WEEKDAYS := ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+const MONTHS := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const MONTHS_LONG := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+static func box(bg: Color, radius := RADIUS, border := 0, border_color := Color(0, 0, 0, 0)) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.set_corner_radius_all(radius)
+	if border > 0:
+		sb.set_border_width_all(border)
+		sb.border_color = border_color
+	sb.anti_aliasing = true
+	sb.content_margin_left = 24
+	sb.content_margin_right = 24
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 12
+	return sb
+
+
+static func label(text: String, font_size := 36, color = null, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", font_size)
+	if color != null:
+		l.add_theme_color_override("font_color", color)
+	l.horizontal_alignment = align
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
+
+
+static func dim_label(text: String, font_size := 30) -> Label:
+	return label(text, font_size, Data.color_font_dim)
+
+
+## kind: "field" (default raised), "accent", "ghost" (transparent), "card", "chip", "chip_on", "danger"
+static func button(text: String, kind := "field", font_size := 38, min_size := Vector2(0, 110)) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = min_size
+	b.add_theme_font_size_override("font_size", font_size)
+	b.focus_mode = Control.FOCUS_NONE
+	style_button(b, kind)
+	return b
+
+
+## Scroll container for touch: buttons inside stay tappable (24 px dead zone
+## against finger jitter), dragging anywhere scrolls.
+static func scroll() -> ScrollContainer:
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.scroll_deadzone = 24
+	sc.follow_focus = true
+	return sc
+
+
+static func style_button(b: BaseButton, kind := "field", radius := RADIUS) -> void:
+	b.mouse_filter = Control.MOUSE_FILTER_PASS  # let drags scroll the list behind
+	var bg: Color = Data.color_field
+	var fg: Color = Data.color_font
+	match kind:
+		"accent":
+			bg = Data.color_area
+			fg = Data.color_button_font
+		"ghost":
+			bg = Color(0, 0, 0, 0)
+		"card":
+			bg = Data.color_sep2
+		"chip":
+			bg = Data.color_sep1
+			fg = Data.color_font_dim
+		"chip_on":
+			bg = Data.color_area
+			fg = Data.color_button_font
+		"danger":
+			bg = Color(Data.color_bad, 0.18)
+			fg = Data.color_bad
+	var normal := box(bg, radius)
+	var pressed := box(bg.lerp(Data.color_font, 0.12) if bg.a > 0 else Color(Data.color_font, 0.08), radius)
+	b.add_theme_stylebox_override("normal", normal)
+	b.add_theme_stylebox_override("hover", normal)
+	b.add_theme_stylebox_override("pressed", pressed)
+	b.add_theme_stylebox_override("hover_pressed", pressed)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("disabled", box(Color(bg, bg.a * 0.4), radius))
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(c, fg)
+	b.add_theme_color_override("font_disabled_color", Color(fg, 0.4))
+
+
+static func panel(bg = null, radius := RADIUS, margin := 32) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
+	var sb := box(Data.color_sep2 if bg == null else bg, radius)
+	sb.set_content_margin_all(margin)
+	p.add_theme_stylebox_override("panel", sb)
+	return p
+
+
+static func hbox(sep := 16) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", sep)
+	return h
+
+
+static func vbox(sep := 16) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", sep)
+	return v
+
+
+static func margin(child: Control, l := 40, t := 0, r := 40, b := 0) -> MarginContainer:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", l)
+	m.add_theme_constant_override("margin_top", t)
+	m.add_theme_constant_override("margin_right", r)
+	m.add_theme_constant_override("margin_bottom", b)
+	if child != null:
+		m.add_child(child)
+	return m
+
+
+static func spacer(w := 0, h := 0) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(w, h)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+
+static func expander() -> Control:
+	var c := Control.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+
+static func full_rect(c: Control) -> Control:
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return c
+
+
+## Segmented control (e.g. D | W | M | Y | All). Returns HBox; calls cb(key) on change.
+static func segmented(options: Array, selected: String, cb: Callable, font_size := 34) -> HBoxContainer:
+	var h := hbox(10)
+	for opt in options:
+		var key: String = opt[0]
+		var b := button(opt[1], "chip_on" if key == selected else "chip", font_size, Vector2(0, 90))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.set_meta("key", key)
+		b.pressed.connect(func():
+			for other in h.get_children():
+				style_button(other, "chip_on" if other.get_meta("key") == key else "chip")
+			cb.call(key))
+		h.add_child(b)
+	return h
+
+
+## Splits "⚡Energy" -> ["⚡", "Energy"]. Labels in old data contain the symbol as prefix.
+static func split_label(text: String) -> Array:
+	var i := 0
+	while i < text.length():
+		var c := text.unicode_at(i)
+		var is_symbol := c >= 0x2000 or c == 0x00A9 or c == 0x00AE
+		if (c >= 0x3000 and c <= 0x9FFF) or (c >= 0xAC00 and c <= 0xD7AF) or (c >= 0xFF00 and c <= 0xFFEF):
+			is_symbol = false  # CJK / Hangul / fullwidth letters are text, not symbols
+		if not is_symbol:
+			break
+		i += 1
+	return [text.substr(0, i), text.substr(i).strip_edges()]
+
+
+## Like split_label, but uses the explicit "symbol" key when an entry has one
+## (needed for symbols that start with a letter or digit, e.g. "1️⃣" or "A").
+static func split_entry(entry: Dictionary) -> Array:
+	var label := str(entry.get("label", ""))
+	var sym := str(entry.get("symbol", ""))
+	if sym != "" and label.begins_with(sym):
+		return [sym, label.substr(sym.length()).strip_edges()]
+	return split_label(label)
+
+
+static func join_label(symbol: String, name: String) -> String:
+	return symbol.strip_edges() + name.strip_edges()
+
+
+## --- Modal overlay --------------------------------------------------------
+## Creates a full-screen dimmed overlay with a centered card on top of Main.
+## Returns the card's VBox content container. Call close_modal(node) to close.
+static func open_modal(title: String, close_on_dim := true, width_ratio := 0.9) -> VBoxContainer:
+	var root := ModalRoot.new()
+	root.name = "Modal"
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	Data.node_main.add_child(root)
+	full_rect(root)
+	var dim := ColorRect.new()
+	dim.color = Color(Data.color_bg.darkened(0.5), 0.72)
+	root.add_child(dim)
+	full_rect(dim)
+	if close_on_dim:
+		dim.gui_input.connect(func(ev):
+			if is_release(ev):
+				close_modal(root))
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(center)
+	full_rect(center)
+	root.center = center
+	var card := panel(Data.color_sep2, 48, 44)
+	card.custom_minimum_size.x = 1080 * width_ratio
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	center.add_child(card)
+	var v := vbox(28)
+	card.add_child(v)
+	if title != "":
+		var head := hbox(12)
+		var t := label(title, 44)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		head.add_child(t)
+		var x := button("✕", "ghost", 40, Vector2(90, 90))
+		set_button_icon(x, "close", "✕", 44, Data.color_font_dim)
+		x.pressed.connect(func(): close_modal(root))
+		head.add_child(x)
+		v.add_child(head)
+	root.modulate = Color(1, 1, 1, 0)
+	var tw := root.create_tween()
+	tw.tween_property(root, "modulate", Color(1, 1, 1, 1), 0.15)
+	v.set_meta("modal_root", root)
+	return v
+
+
+## Lets a scroll area inside a modal shrink when the on-screen keyboard is open
+static func modal_flex(content: Node, sc: Control, max_h: float) -> void:
+	var root = content.get_meta("modal_root")
+	sc.custom_minimum_size.y = max_h
+	root.flex = sc
+	root.flex_max = max_h
+
+
+## Full screen modal background. Keeps its card centered in the space above the
+## on-screen keyboard, so text fields and the Save button stay visible.
+class ModalRoot extends Control:
+	var center: Control
+	var flex: Control = null
+	var flex_max := 0.0
+	var _last_kb := -1.0
+
+	func _process(_d: float) -> void:
+		var win_h := float(DisplayServer.window_get_size().y)
+		var kb := 0.0
+		if win_h > 0:
+			kb = float(DisplayServer.virtual_keyboard_get_height()) * get_viewport_rect().size.y / win_h
+		if abs(kb - _last_kb) < 1.0:
+			return
+		_last_kb = kb
+		if center != null:
+			center.offset_bottom = -kb
+			center.offset_top = 40.0 if kb > 0 else 0.0
+		if flex != null and is_instance_valid(flex):
+			var avail := get_viewport_rect().size.y - kb - 560.0
+			flex.custom_minimum_size.y = clamp(avail, 240.0, flex_max)
+
+
+static func close_modal(node: Node) -> void:
+	var root = node
+	while root != null and not (root is Control and root.name.begins_with("Modal") and root.get_parent() == Data.node_main):
+		if root.has_meta("modal_root"):
+			root = root.get_meta("modal_root")
+			break
+		root = root.get_parent()
+	if root != null and is_instance_valid(root):
+		root.queue_free()
+
+
+## Simple confirm dialog
+static func confirm(title: String, text: String, ok_text: String, on_ok: Callable, danger := false) -> void:
+	var v := open_modal(title)
+	var l := label(text, 34)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override("font_color", Data.color_font_dim)
+	v.add_child(l)
+	var h := hbox(20)
+	var cancel := button("Cancel", "field")
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cancel.pressed.connect(func(): close_modal(v))
+	var ok := button(ok_text, "danger" if danger else "accent")
+	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ok.pressed.connect(func():
+		close_modal(v)
+		on_ok.call())
+	h.add_child(cancel)
+	h.add_child(ok)
+	v.add_child(h)
+
+
+static func toast(text: String) -> void:
+	if Data.node_main == null:
+		return
+	var p := panel(Data.color_field, 30, 24)
+	var l := label(text, 32)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	p.add_child(l)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Data.node_main.add_child(p)
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	p.custom_minimum_size.x = 900
+	var vs: Vector2 = Data.node_main.get_viewport_rect().size
+	p.position = Vector2((vs.x - 900) * 0.5, vs.y - 420)
+	var tw := p.create_tween()
+	tw.tween_interval(2.4)
+	tw.tween_property(p, "modulate", Color(1, 1, 1, 0), 0.4)
+	tw.tween_callback(p.queue_free)
+
+
+## --- Picker (replaces OptionButton popups, which are hard to scroll by touch)
+## items: Array of [id, text]; cb(id) is called with the chosen id.
+static func pick(title: String, items: Array, selected, cb: Callable) -> void:
+	var v := open_modal(title, true, 0.9)
+	var sc := scroll()
+	var list := vbox(10)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(list)
+	v.add_child(sc)
+	modal_flex(v, sc, min(1300.0, items.size() * 122.0 + 20.0))
+	var sel_btn: Button = null
+	for it in items:
+		if it[0] == null:  # separator / section title
+			list.add_child(margin(dim_label(str(it[1]), 28), 12, 18, 0, 0))
+			continue
+		var b := button(str(it[1]), "chip_on" if it[0] == selected else "card", 36, Vector2(0, 112))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.clip_text = true
+		var id = it[0]
+		b.pressed.connect(func():
+			close_modal(v)
+			cb.call(id))
+		list.add_child(b)
+		if it[0] == selected:
+			sel_btn = b
+	if sel_btn != null:
+		sc.ensure_control_visible.call_deferred(sel_btn)
+
+
+## A button that looks like a dropdown (text left, big chevron right)
+static func dropdown_button(text: String, font_size := 40) -> Button:
+	var b := button("", "field", font_size, Vector2(0, 116))
+	var h := hbox(12)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := margin(h, 28, 0, 20, 0)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	full_rect(m)
+	var l := label(text, font_size)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.clip_text = true
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.name = "Text"
+	h.add_child(l)
+	h.add_child(icon("chevron_down", "▾", 56, Data.color_font_dim))
+	b.add_child(m)
+	return b
+
+
+static func set_dropdown_text(b: Button, text: String) -> void:
+	var l = b.find_child("Text", true, false)
+	if l != null:
+		l.text = text
+
+
+## --- Icons ---------------------------------------------------------------
+## Looks for res://assets/icons/<name>.svg (or .png). If the file is missing,
+## the emoji / text fallback is used, so icons can be added one by one.
+const ICON_DIR := "res://assets/icons/"           # line icons, white -> tinted
+const ICON_DIR_COLOR := "res://assets/icons_color/"  # colorful icons, used as they are
+static var _icon_cache := {}
+static var _icon_tint := {}  # name -> true if the texture should be tinted
+
+
+static func icon_texture(name: String) -> Texture2D:
+	var key: String = Data.icon_style + "/" + name
+	if _icon_cache.has(key):
+		return _icon_cache[key]
+	var tex: Texture2D = null
+	var tint := true
+	var dirs := []
+	if Data.icon_style == "color":
+		dirs = [[ICON_DIR_COLOR, false], [ICON_DIR, true]]
+	elif Data.icon_style == "line":
+		dirs = [[ICON_DIR, true]]
+	for d in dirs:
+		for ext in [".svg", ".png"]:
+			var path: String = d[0] + name + ext
+			if tex == null and ResourceLoader.exists(path):
+				tex = load(path)
+				tint = d[1]
+	_icon_cache[key] = tex
+	_icon_tint[key] = tint
+	return tex
+
+
+## false for colorful icons (they keep their own colors)
+static func icon_tintable(name: String) -> bool:
+	return _icon_tint.get(Data.icon_style + "/" + name, true)
+
+
+## Returns a TextureRect (tinted with color) or a Label with the fallback text
+static func icon(name: String, fallback: String, size := 56, color = null) -> Control:
+	var tex := icon_texture(name)
+	var col: Color = Data.color_font if color == null else color
+	if tex != null:
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2(size, size)
+		tr.modulate = col if icon_tintable(name) else Color(1, 1, 1, col.a)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		return tr
+	var l := label(fallback, int(size * 0.8), col, HORIZONTAL_ALIGNMENT_CENTER)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+## Puts an icon on a button (replacing its text) if the icon file exists
+static func set_button_icon(b: Button, name: String, fallback: String, size := 56, color = null) -> void:
+	var tex := icon_texture(name)
+	if tex == null:
+		b.text = fallback
+		return
+	b.text = ""
+	b.icon = tex
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.add_theme_constant_override("icon_max_width", size)
+	var col: Color = Data.color_font if color == null else color
+	if not icon_tintable(name):
+		col = Color(1, 1, 1)
+	for c in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color"]:
+		b.add_theme_color_override(c, col)
+	b.add_theme_color_override("icon_disabled_color", Color(col, 0.4))
+
+
+## Icon + optional text in a row, for building button contents
+static func icon_row(name: String, fallback: String, text: String, size := 56, font_size := 36, color = null) -> HBoxContainer:
+	var h := hbox(18)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(icon(name, fallback, size, color))
+	if text != "":
+		var l := label(text, font_size, color)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(l)
+	return h
+
+
+## True if the event is a "tap released" (mouse or touch)
+static func is_release(ev: InputEvent) -> bool:
+	# Android emulates mouse events from touch, so mouse events cover both.
+	return ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed
+
+
+static func is_press(ev: InputEvent) -> bool:
+	return ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed

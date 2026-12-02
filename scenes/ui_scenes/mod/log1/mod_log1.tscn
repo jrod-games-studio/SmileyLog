@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://dcfe7t6j4x2ns"]
+
+[ext_resource type="Script" uid="uid://bvb5243ol4hyg" path="res://scenes/ui_scenes/mod/log1/mod_log_1.gd" id="1_o83xa"]
+
+[node name="ModLog1" type="Control" unique_id=512068431]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_o83xa")

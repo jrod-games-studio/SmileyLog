@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://bli1fhym626fd"]
+
+[ext_resource type="Script" uid="uid://y2sbyho6wx04" path="res://scenes/ui_scenes/mod/mod.gd" id="1_b51nd"]
+[ext_resource type="PackedScene" uid="uid://dcfe7t6j4x2ns" path="res://scenes/ui_scenes/mod/log1/mod_log1.tscn" id="2_7nb7u"]
+[ext_resource type="PackedScene" uid="uid://yj688ja2eoyl" path="res://scenes/ui_scenes/mod/log2/mod_log2.tscn" id="3_qvgj3"]
+
+[node name="Mod" type="Control" unique_id=961630548]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+script = ExtResource("1_b51nd")
+
+[node name="ModLog1" parent="." unique_id=512068431 instance=ExtResource("2_7nb7u")]
+layout_mode = 1
+
+[node name="ModLog2" parent="." unique_id=350890971 instance=ExtResource("3_qvgj3")]
+layout_mode = 1

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://0gq1rng68fep"]
+
+[sub_resource type="GDScript" id="GDScript_82igh"]
+script/source = "extends Node2D
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready():
+	call_deferred(\"_go_to_main\")
+
+func _go_to_main():
+	get_tree().change_scene_to_file(\"res://scenes/ui_scenes/main.tscn\")
+"
+
+[node name="Node2D" type="Node2D" unique_id=827744746]
+script = SubResource("GDScript_82igh")

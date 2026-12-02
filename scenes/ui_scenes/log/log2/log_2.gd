@@ -1,0 +1,296 @@
+extends Control
+
+@onready var list_node = get_node("MarginContainer/ScrollContainer/VBoxContainer")
+
+var node_activity = null
+var flag_first_time = true
+var is_up2date = false
+var is_building = false
+
+var ITEM = preload("res://scenes/ui_scenes/log/log2/activity.tscn")
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	get_node("MarginContainer/ScrollContainer").scroll_deadzone = 24
+
+
+func activate():
+	
+	self.show()
+	
+	# load data
+	load_data(Data.year_month_day)
+
+		
+	if flag_first_time:
+		init_list()
+		flag_first_time = false
+	else:
+		init_list()
+
+
+func init_list():
+	if not is_up2date:
+		_init_list()
+		is_up2date = true
+
+
+var _usage_cache = null
+
+## Activity usage over the last 30 days (for suggestions), cached per build
+func get_usage() -> Dictionary:
+	if _usage_cache == null:
+		_usage_cache = Store.activity_usage(Data.year_month_day, 30)
+	return _usage_cache
+
+
+func _init_list():
+	_usage_cache = null
+	if is_building:
+		return
+	is_building = true
+
+	# remove all children (=symptoms)
+	for child in list_node.get_children():
+		print("removed child")
+		child.queue_free()
+	await get_tree().process_frame  # allow frees to process
+		
+	# add a spacer
+	var pad = Control.new()
+	pad.custom_minimum_size.y = 50
+	pad.set_meta("is_padding", true)
+	pad.set_meta("is_padding_scroll", false)
+	list_node.add_child(pad)	
+	print("added_spacer")
+	
+	# start async build
+	_build_items_async()
+	
+	
+
+
+func _build_items_async() -> void:
+	var keys = Data.activity_dict.keys()
+	var total = keys.size()
+	
+	for i in range(total):
+		_add_item(keys[i])
+		
+		Data.node_main.loading_overlay.show()
+		Data.node_main.loading_overlay.set_value(float(i + 1) / total)
+		# 🔥 Yield AFTER tree is stable
+		await get_tree().process_frame
+		
+	Data.node_main.loading_overlay.hide()
+	_add_scroll_spacer()
+	
+	list_node.queue_sort()
+	is_building = false
+
+func _add_item(a):
+	var new_item = ITEM.instantiate()
+	new_item.set_meta("is_padding_scroll", false)
+	new_item.set_meta("is_padding", false)
+	list_node.add_child(new_item)
+
+	var hhmm_hhmm = a
+	var from_hh = hhmm_hhmm[0] + hhmm_hhmm[1]
+	var from_mm = hhmm_hhmm[2] + hhmm_hhmm[3]
+	var to_hh = hhmm_hhmm[5] + hhmm_hhmm[6]
+	var to_mm = hhmm_hhmm[7] + hhmm_hhmm[8]
+
+	new_item.set_times(from_hh, from_mm, to_hh, to_mm)
+	new_item.add_sel_activities(Data.activity_dict[a])
+	
+	print("added_item: " + a)
+
+func _add_scroll_spacer():
+	# if spacer already there, remove it (because maybe new item is after it)
+	for child in list_node.get_children():
+		if child.get_meta("is_padding_scroll"):
+			child.queue_free()
+	
+	# add a spacer to scroll items up (by channging minimum size)
+	var pad_scroll = Control.new()
+	pad_scroll.custom_minimum_size.y = 800
+	pad_scroll.set_meta("is_padding_scroll", true)
+	pad_scroll.set_meta("is_padding", false)
+	list_node.add_child(pad_scroll)	
+
+func add_new_item(idx_new, activity):
+	
+	# get times from previous activity
+	#var from_hh = activity.time_beg.get_hh()
+	#var from_mm = activity.time_beg.get_mm()
+	var to_hh = activity.time_end.get_hh()
+	var to_mm = activity.time_end.get_mm()
+	
+	# create and add new activity
+	var new_item = ITEM.instantiate()
+	#list_node.add_child(new_item)
+	#list_node.move_child(new_item, idx_new+2)
+	new_item.set_meta("is_padding_scroll", false)
+	new_item.set_meta("is_padding", false)
+	list_node.add_child(new_item, true) # add at the end
+	
+	# autofill times
+	var to_hh_new = ""
+	var to_mm_new = ""
+	if Data.is_today():
+		Data.update_time()
+		to_hh_new = Data.hour
+		to_mm_new = Data.minute
+	else:
+		to_hh_new = to_hh
+		to_mm_new = to_mm
+	# check if to time is bigger than from time
+	#if int(to_hh_new) == int(to_hh):
+	#	if int(to_mm_new) <= int(to_mm):
+	#		pass
+	#elif int(to_hh_new) < int(to_hh):
+	#	to_hh_new = "00"
+	#	to_mm_new = "00"
+	new_item.set_times(to_hh, to_mm, to_hh_new, to_mm_new)
+	
+	_add_scroll_spacer()
+	
+	# update the index position of the "activity" objects
+	if false: # TODO
+		for child in list_node.get_children():
+			if child.get_meta("is_padding", false):
+				await child.ready
+				child.set_idx(child.get_index())
+
+
+##########################################
+# Save/Load Data
+##########################################
+
+
+func auto_save():
+	# save it to json file
+	save_data()
+	Data.node_main.show_saved()
+
+
+func load_log2(year_month_day_new: String):
+	var log2_dict = {}
+	
+	#var folder = OS.get_user_data_dir() + "/" + Data.folder_log2
+	#if DirAccess.dir_exists_absolute(folder):
+	#	Data.print("Folder log2 exists -> no conversion needed")
+	#else:
+	#	Data.print("Folder log2 does not exists -> convert files!")
+	#	_convert_all_logs_to_new_format()
+	
+	var filename_new = year_month_day_new + ".json"
+	var full_path_new = OS.get_user_data_dir() + "/" + Data.folder_log2 + "/" + filename_new
+
+	# 1) load dict
+	if FileAccess.file_exists(full_path_new):
+		Data.print("LOG2: activity file exists: load it")
+		log2_dict = Data.load_from_file_1(full_path_new)
+		if len(log2_dict) == 0:
+			Data.print("LOG2: ATTENTION!!!! activity file was empty, use default values")
+			log2_dict = Data.activity_default.duplicate_deep()
+	else:
+		Data.print("LOG2: file does not exist yet: create it with default values")
+		log2_dict = Data.activity_default.duplicate_deep()
+		
+	return log2_dict
+
+func load_data(year_month_day_new: String):
+	var log2_dict = load_log2(year_month_day_new)
+	Data.activity_dict = log2_dict
+	
+	#print("Activity Dict:")
+	#print(Data.activity_dict)
+	
+	# 2) load symptom collection (=settings)
+	load_set2()
+
+
+func _convert_all_logs_to_new_format():
+	# 0) get all files from old folder "logs"
+	var path = OS.get_user_data_dir() + "/" + Data.folder_logs2
+	var files = Data.get_sorted_filenames(path)
+	var path_new = OS.get_user_data_dir() + "/" + Data.folder_log2
+	Data.make_folder_if_not_exists(path_new)
+	for file in files:
+		DirAccess.copy_absolute(path + "/" + file, path_new + "/" + file)
+		
+	# copy collection file
+	var collection_path = OS.get_user_data_dir() + "/" + Data.folder_settings
+	DirAccess.copy_absolute(collection_path + "/" + "set2.json", collection_path + "/" + "set2.json")
+	
+
+func save_data():
+	
+	var tmp_activity_dict = {}
+
+	for child in list_node.get_children():
+		
+		if child.get_meta("is_padding") or child.get_meta("is_padding_scroll"):
+			continue
+			
+		# Important, otherwise old times
+		child.update_times()
+			
+		var a_list = []
+		for a in child.sel_activities.get_children():
+			a_list.append(str(a.id))
+		
+		if len(tmp_activity_dict) == 0:
+			tmp_activity_dict = {child.time: a_list}
+		else:
+			tmp_activity_dict[child.time] = a_list
+	
+	var filename_new = Data.year_month_day + ".json"
+	var folder_new = Data.folder_log2 
+	Data.save_to_file(tmp_activity_dict, folder_new, filename_new)
+	save_set2()
+
+
+func load_set2():
+	# 2) if collection file already exists, just load from it
+	var collection = {}
+	var full_path_settings = OS.get_user_data_dir() + "/" + Data.folder_settings + "/set2.json"
+	if FileAccess.file_exists(full_path_settings):
+		Data.print("LOG2: collection exists: " + full_path_settings + " -> load it")
+		collection = Data.load_from_file_1(full_path_settings)
+		Data.set2 = collection
+		return 
+		#collection = Data.set2.duplicate_deep()
+	else:
+		# dont do anything, should be fine
+		Data.print("LOG2: ERROR LOADING collection: not exists:" + full_path_settings + " -> return")
+		return
+		# if collection file does not exists, use current dict
+		#Data.print("LOG2 not exists:" + full_path_settings + " -> use current activity_dict")
+		#collection = Data.set2.duplicate_deep()
+		
+	
+
+	#_fix_set2()
+	#print("Activity Collection:")
+	#print(Data.set2)
+
+
+func _fix_set2():
+	for time in Data.activity_dict:
+		for item in Data.activity_dict[time]:
+			if item not in Data.set2:
+				Data.set2[item] = {"color": "555555", "label": str(item)}
+				Data.print("LOG2: FIX: Item was missing in acitivty collection: " + item)
+
+
+func save_set2():
+	var filename_new = "set2.json"
+	var folder_new = Data.folder_settings
+	
+	if len(Data.set2) <= 2:
+		Data.print("LOG2: ERROR SAVING: set2 has less than 3 elements! -> dont save it")
+		return
+
+	Data.save_to_file(Data.set2, folder_new, filename_new)

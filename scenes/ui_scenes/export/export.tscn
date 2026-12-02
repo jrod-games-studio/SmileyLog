@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://ca0g6uj4pwyfg"]
+
+[ext_resource type="Script" uid="uid://dwsr2bmcocki7" path="res://scenes/ui_scenes/export/export.gd" id="1_fxy8d"]
+
+[node name="Export" type="Control" unique_id=518028329]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_fxy8d")

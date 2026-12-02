@@ -1,0 +1,179 @@
+[gd_scene format=3 uid="uid://bq5yxhk41um1h"]
+
+[ext_resource type="Script" uid="uid://bg81o4v842idq" path="res://scenes/ui_scenes/log/log2/activity.gd" id="1_2dh68"]
+[ext_resource type="PackedScene" uid="uid://pxaf1148ege5" path="res://scenes/ui_scenes/shared/time_picker.tscn" id="2_52bew"]
+[ext_resource type="PackedScene" uid="uid://c1hhr3awb3k2v" path="res://scenes/ui_scenes/shared/button_normal.tscn" id="3_w2mat"]
+
+[node name="Activity" type="VBoxContainer" unique_id=1156293355]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 324.0
+grow_horizontal = 2
+size_flags_vertical = 0
+script = ExtResource("1_2dh68")
+
+[node name="M" type="MarginContainer" parent="." unique_id=608001961]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="M" unique_id=1104203502]
+layout_mode = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="M/VBoxContainer" unique_id=185732909]
+custom_minimum_size = Vector2(0, 500)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="M/VBoxContainer/PanelContainer" unique_id=949605546]
+layout_mode = 2
+
+[node name="M" type="MarginContainer" parent="M/VBoxContainer/PanelContainer/VBoxContainer" unique_id=71480833]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+
+[node name="VB" type="VBoxContainer" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M" unique_id=616198012]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB" unique_id=1146954435]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+
+[node name="Delete" type="Control" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer" unique_id=1442720107]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+
+[node name="ButtonDelete" type="Button" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer/Delete" unique_id=1751533965]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 0
+offset_left = 4.0
+offset_top = 54.0
+offset_right = 94.0
+offset_bottom = 145.0
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 60
+text = "🗑️"
+
+[node name="Space" type="Control" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer" unique_id=42088663]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+
+[node name="From" type="Control" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer" unique_id=1910153483]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="TimePicker" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer/From" unique_id=1918855055 instance=ExtResource("2_52bew")]
+custom_minimum_size = Vector2(300, 200)
+layout_mode = 1
+
+[node name="Label" type="Label" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer" unique_id=2067524386]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 40
+text = "➡️"
+horizontal_alignment = 1
+
+[node name="To" type="Control" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer" unique_id=1553356721]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="TimePicker" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer/To" unique_id=564787186 instance=ExtResource("2_52bew")]
+custom_minimum_size = Vector2(300, 200)
+layout_mode = 1
+
+[node name="Control" type="Control" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer" unique_id=1577824823]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+
+[node name="Edit" type="Control" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer" unique_id=191262131]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="ButtonEdit" type="Button" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer/Edit" unique_id=1985490966]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -34.0
+offset_top = -45.5
+offset_right = 34.0
+offset_bottom = 45.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 60
+toggle_mode = true
+text = "✍︎"
+
+[node name="Control2" type="Control" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer" unique_id=1975523365]
+custom_minimum_size = Vector2(10, 0)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Activity" type="Control" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB" unique_id=2121582655]
+custom_minimum_size = Vector2(350, 100)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+
+[node name="Panel" type="Panel" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/Activity" unique_id=112837420]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/Activity/Panel" unique_id=928404197]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 3
+vertical_scroll_mode = 3
+
+[node name="SelActivity" type="HFlowContainer" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/Activity/Panel/ScrollContainer" unique_id=201336927]
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="M/VBoxContainer" unique_id=2100780402]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+
+[node name="ButtonAdd" parent="M/VBoxContainer/MarginContainer" unique_id=243596531 instance=ExtResource("3_w2mat")]
+custom_minimum_size = Vector2(70, 70)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 40
+text = "+"
+
+[node name="M" type="MarginContainer" parent="M/VBoxContainer" unique_id=43397677]
+visible = false
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="AllActivities" type="HFlowContainer" parent="M/VBoxContainer/M" unique_id=486556753]
+layout_mode = 2
+theme_override_constants/h_separation = 0
+
+[connection signal="pressed" from="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer/Delete/ButtonDelete" to="." method="_on_button_delete_pressed"]
+[connection signal="toggled" from="M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer/Edit/ButtonEdit" to="." method="_on_button_edit_toggled"]
+[connection signal="pressed" from="M/VBoxContainer/MarginContainer/ButtonAdd" to="." method="_on_button_add_pressed"]

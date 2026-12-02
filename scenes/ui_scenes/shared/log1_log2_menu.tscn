@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://dlx78tkcn8pf4"]
+
+[ext_resource type="Script" uid="uid://feqpo0ciu17o" path="res://scenes/ui_scenes/shared/log_1_log_2_menu.gd" id="1_b5er5"]
+[ext_resource type="PackedScene" uid="uid://byqvwcxv426me" path="res://scenes/ui_scenes/shared/button_big.tscn" id="1_kltdr"]
+
+[node name="Log1Log2Menu" type="Control" unique_id=289575505]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_b5er5")
+
+[node name="Sep1" type="ColorRect" parent="." unique_id=146590894]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=329264574]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_bottom = 25
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=564276483]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Space0" type="Control" parent="MarginContainer/HBoxContainer" unique_id=2147393098]
+layout_mode = 2
+
+[node name="ButtonLog1" parent="MarginContainer/HBoxContainer" unique_id=100692810 instance=ExtResource("1_kltdr")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 60
+text = "🙂"
+
+[node name="Space01" type="Control" parent="MarginContainer/HBoxContainer" unique_id=1487168785]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+
+[node name="ButtonLog2" parent="MarginContainer/HBoxContainer" unique_id=138105985 instance=ExtResource("1_kltdr")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 60
+text = "🕒"
+
+[node name="Space1" type="Control" parent="MarginContainer/HBoxContainer" unique_id=107853408]
+layout_mode = 2
+
+[connection signal="pressed" from="MarginContainer/HBoxContainer/ButtonLog1" to="." method="_on_button_log_1_pressed"]
+[connection signal="pressed" from="MarginContainer/HBoxContainer/ButtonLog2" to="." method="_on_button_log_2_pressed"]

@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://cbwey76yklljf"]
+
+[ext_resource type="Script" uid="uid://cwdmmhaopg6h1" path="res://scenes/ui_scenes/chart/log2/pie_chart.gd" id="1_bvl0k"]
+
+[node name="PieChart" type="Control" unique_id=142110164]
+custom_minimum_size = Vector2(1500, 1000)
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 1
+script = ExtResource("1_bvl0k")

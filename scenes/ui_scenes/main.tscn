@@ -1,0 +1,312 @@
+[gd_scene format=3 uid="uid://bsntktkjyp5mm"]
+
+[ext_resource type="PackedScene" uid="uid://cm4o6awtoufid" path="res://scenes/ui_scenes/log/log.tscn" id="1_kotes"]
+[ext_resource type="Script" uid="uid://cees072wvhbx8" path="res://scenes/ui_scenes/main.gd" id="1_nadpp"]
+[ext_resource type="PackedScene" uid="uid://di48rqd2ytl4h" path="res://scenes/ui_scenes/shared/calendar_menu.tscn" id="2_chdvd"]
+[ext_resource type="PackedScene" uid="uid://bli1fhym626fd" path="res://scenes/ui_scenes/mod/mod.tscn" id="2_k6qt3"]
+[ext_resource type="PackedScene" uid="uid://c18hnavt4p1fd" path="res://scenes/ui_scenes/chart/chart.tscn" id="6_0prrn"]
+[ext_resource type="PackedScene" uid="uid://ca0g6uj4pwyfg" path="res://scenes/ui_scenes/export/export.tscn" id="6_fdng4"]
+[ext_resource type="PackedScene" uid="uid://665ajfta6c56" path="res://scenes/ui_scenes/shared/button_menu.tscn" id="6_yh8ht"]
+[ext_resource type="PackedScene" uid="uid://d37njqlk4x8yp" path="res://scenes/ui_scenes/shared/LoadingOverlay.tscn" id="7_0prrn"]
+[ext_resource type="PackedScene" uid="uid://dlx78tkcn8pf4" path="res://scenes/ui_scenes/shared/log1_log2_menu.tscn" id="7_d3jrp"]
+
+[sub_resource type="Animation" id="Animation_yh8ht"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Label:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Label:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_0prrn"]
+resource_name = "fade"
+length = 3.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Label:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.36666667, 0.6, 2.9333334),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Label:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 2.9333334),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_chdvd"]
+_data = {
+&"RESET": SubResource("Animation_yh8ht"),
+&"fade": SubResource("Animation_0prrn")
+}
+
+[node name="Main" type="Control" unique_id=823177920]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_nadpp")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=29451271]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.078431375, 0.12156863, 0.13725491, 1)
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1315814097]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1776251381]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TopTop" type="Control" parent="MarginContainer/VBoxContainer" unique_id=1535916574]
+visible = false
+custom_minimum_size = Vector2(0, 400)
+layout_mode = 2
+
+[node name="TextEdit" type="TextEdit" parent="MarginContainer/VBoxContainer/TopTop" unique_id=842925283]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 30
+
+[node name="Top" type="Control" parent="MarginContainer/VBoxContainer" unique_id=322683082]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+
+[node name="CalendarMenu" parent="MarginContainer/VBoxContainer/Top" unique_id=869222281 instance=ExtResource("2_chdvd")]
+layout_mode = 1
+
+[node name="Mid" type="Control" parent="MarginContainer/VBoxContainer" unique_id=972182434]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Log" parent="MarginContainer/VBoxContainer/Mid" unique_id=1712591524 instance=ExtResource("1_kotes")]
+layout_mode = 1
+
+[node name="Chart" parent="MarginContainer/VBoxContainer/Mid" unique_id=1935896027 instance=ExtResource("6_0prrn")]
+visible = false
+layout_mode = 1
+
+[node name="Mod" parent="MarginContainer/VBoxContainer/Mid" unique_id=1484873022 instance=ExtResource("2_k6qt3")]
+visible = false
+layout_mode = 1
+
+[node name="Export" parent="MarginContainer/VBoxContainer/Mid" unique_id=2095824352 instance=ExtResource("6_fdng4")]
+visible = false
+layout_mode = 1
+
+[node name="Mid2" type="Control" parent="MarginContainer/VBoxContainer" unique_id=1993912550]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+
+[node name="Log1Log2Menu" parent="MarginContainer/VBoxContainer/Mid2" unique_id=289575505 instance=ExtResource("7_d3jrp")]
+layout_mode = 1
+
+[node name="Menu" type="Control" parent="MarginContainer/VBoxContainer" unique_id=389748983]
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+
+[node name="Sep" type="ColorRect" parent="MarginContainer/VBoxContainer/Menu" unique_id=209243518]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/Menu" unique_id=1075134960]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/Menu/MarginContainer" unique_id=517225067]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Space0" type="Control" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer" unique_id=993618358]
+layout_mode = 2
+
+[node name="ButtonLog" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer" unique_id=1579518003 instance=ExtResource("6_yh8ht")]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer/ButtonLog" unique_id=186673686]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -30.0
+offset_top = -41.5
+offset_right = 30.0
+offset_bottom = 41.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 60
+text = "✏️"
+
+[node name="Space1" type="Control" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer" unique_id=239561210]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ButtonChart" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer" unique_id=880365247 instance=ExtResource("6_yh8ht")]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer/ButtonChart" unique_id=514565625]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = -41.5
+offset_right = 32.0
+offset_bottom = 41.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 60
+text = "📈"
+
+[node name="Space2" type="Control" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer" unique_id=973857048]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ButtonMod" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer" unique_id=415941181 instance=ExtResource("6_yh8ht")]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer/ButtonMod" unique_id=2108558422]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = -41.5
+offset_right = 32.0
+offset_bottom = 41.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 60
+text = "🔧"
+
+[node name="Space3" type="Control" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer" unique_id=2060645357]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ButtonExport" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer" unique_id=1097454804 instance=ExtResource("6_yh8ht")]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer/ButtonExport" unique_id=1904878181]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = -41.5
+offset_right = 32.0
+offset_bottom = 41.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 60
+text = "📤"
+
+[node name="Space4" type="Control" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer" unique_id=1704369159]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+
+[node name="Bottom" type="Control" parent="MarginContainer/VBoxContainer" unique_id=127535424]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/Bottom" unique_id=739092431]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/Bottom/MarginContainer" unique_id=1259378035]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.46666667)
+theme_override_font_sizes/font_size = 30
+text = "✓ Saved"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="MarginContainer/VBoxContainer/Bottom/MarginContainer" unique_id=516786542]
+libraries/ = SubResource("AnimationLibrary_chdvd")
+
+[node name="LoadingOverlay" parent="." unique_id=2086694166 instance=ExtResource("7_0prrn")]
+visible = false
+layout_mode = 1
+mouse_filter = 2
+
+[connection signal="pressed" from="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer/ButtonLog" to="." method="_on_button_log_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer/ButtonChart" to="." method="_on_button_chart_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer/ButtonMod" to="." method="_on_button_mod_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer/ButtonExport" to="." method="_on_button_export_pressed"]

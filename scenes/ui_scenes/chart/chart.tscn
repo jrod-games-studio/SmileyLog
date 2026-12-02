@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://c18hnavt4p1fd"]
+
+[ext_resource type="Script" uid="uid://tkbwc5j48smy" path="res://scenes/ui_scenes/chart/chart.gd" id="1_wakpt"]
+[ext_resource type="PackedScene" uid="uid://xqg7se18a2ks" path="res://scenes/ui_scenes/chart/log1/log1_chart.tscn" id="2_j4chm"]
+[ext_resource type="PackedScene" uid="uid://bm6rmiaunohwm" path="res://scenes/ui_scenes/chart/log2/log2_chart.tscn" id="3_s1ey5"]
+
+[node name="Chart" type="Control" unique_id=1541522831]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_wakpt")
+
+[node name="Log1Chart" parent="." unique_id=785493132 instance=ExtResource("2_j4chm")]
+layout_mode = 1
+
+[node name="Log2Chart" parent="." unique_id=562576474 instance=ExtResource("3_s1ey5")]
+layout_mode = 1
