@@ -17,9 +17,9 @@ const KEEP_BACKUPS := 10
 const DONATION_URL := "https://www.paypal.com/donate/?hosted_button_id=CA42TDRX39B5A"
 ## Project homepage shown in the Google Play build (must not lead to a payment page,
 ## see Google Play Payments policy). Change this to your own website later.
-const HOMEPAGE_URL := "https://commanderjrod51-glitch.github.io/symptom-tracker/"
+const HOMEPAGE_URL := "https://jrod-games-studio.github.io/SmileyLog/"
 ## Donation page with PayPal + GitHub Sponsors (only used by the F-Droid build)
-const SUPPORT_URL := "https://commanderjrod51-glitch.github.io/symptom-tracker/support.html"
+const SUPPORT_URL := "https://jrod-games-studio.github.io/SmileyLog/support.html"
 
 
 ## The F-Droid export preset sets the custom feature tag "fdroid".
