@@ -203,6 +203,7 @@ func set_symptom(id_new, label_text, min_value, max_value, positive_new, value_n
 	else:
 		_on_button_notes_toggled(false)
 	
+	_user_ready = true
 	positive = positive_new
 	#if positive == 0:
 		#A.text = "😄"
@@ -331,7 +332,15 @@ func _on_text_edit_text_changed() -> void:
 	Data.node_log.enable_save_button()
 
 	
+var _user_ready := false  # true after set_symptom: toggles now come from the user
+
+
 func _on_button_notes_toggled(toggled_on: bool) -> void:
+	if toggled_on and _user_ready and text_node.text.strip_edges() == "":
+		# no note yet: open the editor directly instead of an empty field
+		button_notes.set_pressed_no_signal(false)
+		NoteEditor.open(self)
+		return
 	if toggled_on:
 		button_notes.button_pressed = true
 		_show_notes()
@@ -361,7 +370,16 @@ func _set_notes_icon(open: bool) -> void:
 
 
 func _on_text_edit_focus_entered() -> void:
-	Data.node_log_note.activate(self.id, self.text_node)
+	text_node.release_focus()
+	NoteEditor.open(self)
+
+
+## Called by the note editor
+func set_note(text: String) -> void:
+	Data.symptoms_dict[id]["n"] = text
+	text_node.text = text
+	_on_button_notes_toggled(text != "")
+	Data.node_log.log1.auto_save()
 
 
 func _on_h_slider_drag_ended(value_changed: bool) -> void:

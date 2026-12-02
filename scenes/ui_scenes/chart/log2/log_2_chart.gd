@@ -46,7 +46,7 @@ func _rebuild() -> void:
 	var keys := Store.range_keys(Data.year_month_day, sel_range)
 	if sel_range == "d":
 		var pie = preload("res://scenes/ui_scenes/chart/log2/pie_chart.tscn").instantiate()
-		pie.custom_minimum_size = Vector2(1000, 1000)
+		pie.custom_minimum_size = Vector2(1000, 760)
 		pie.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		body.add_child(pie)
 		pie.set_day(Data.year_month_day)
