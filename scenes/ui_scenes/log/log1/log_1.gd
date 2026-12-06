@@ -92,8 +92,9 @@ func _init_list():
 				await get_tree().process_frame
 				t_slice = Time.get_ticks_usec()
 
+	symptom_node.add_child(UI.edit_link("Edit trackers", func(): Data.node_main._on_button_mod_pressed()))
 	symptom_node.add_child(UI.spacer(0, 200))
-	UI.add_hint(symptom_node, "log1", "👋 Welcome! Rate how you feel today by moving the sliders. Tap a number to type it, tap the note icon to add a note. Everything is saved automatically.", 0, Data.margin_side)
+	UI.add_hint(symptom_node, "log1", "👋 Welcome! Rate how you feel today by moving the sliders. Tap a number to type it, tap the note icon to add a note. Everything is saved automatically. Want other trackers? Change them in Setup.", 0, Data.margin_side)
 	update_group_counts()
 	Data.node_main.loading_overlay.hide()
 	Data.node_log._disable_save_button()
