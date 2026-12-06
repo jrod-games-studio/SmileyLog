@@ -49,7 +49,7 @@ func _set_style():
 	$MarginContainer/VBoxContainer/Menu/Sep.color = Data.color_sep1
 	
 	# own icons for the menu if available (assets/icons), else keep the emojis
-	for pair in [[button_log, "nav_log"], [button_chart, "nav_chart"], [button_mod, "nav_settings"], [button_export, "nav_data"]]:
+	for pair in [[button_log, "nav_log"], [button_chart, "nav_chart"], [button_mod, "nav_settings"], [button_export, "nav_more"]]:
 		var lbl: Label = pair[0].get_node("Label")
 		if UI.icon_texture(pair[1]) != null:
 			lbl.text = ""
@@ -130,14 +130,14 @@ func _activate_scene(scene_name):
 		
 		
 
-const NAV_NAMES := {"nav_log": "Log", "nav_chart": "Insights", "nav_settings": "Setup", "nav_data": "Data"}
+const NAV_NAMES := {"nav_log": "Log", "nav_chart": "Insights", "nav_settings": "Setup", "nav_more": ""}  # the three dots need no word
 
 
 func _tint_nav(active: String) -> void:
 	for pair in [[button_log, "Log"], [button_chart, "Chart"], [button_mod, "Mod"], [button_export, "Export"]]:
 		if pair[0].has_meta("caption"):
 			pair[0].get_meta("caption").add_theme_color_override("font_color", Data.color_area if pair[1] == active else Data.color_font_dim)
-	for pair in [[button_log, "Log", "nav_log"], [button_chart, "Chart", "nav_chart"], [button_mod, "Mod", "nav_settings"], [button_export, "Export", "nav_data"]]:
+	for pair in [[button_log, "Log", "nav_log"], [button_chart, "Chart", "nav_chart"], [button_mod, "Mod", "nav_settings"], [button_export, "Export", "nav_more"]]:
 		if pair[0].has_meta("icon"):
 			var on: bool = pair[1] == active
 			if UI.icon_tintable(pair[2]):

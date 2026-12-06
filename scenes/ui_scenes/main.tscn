@@ -271,7 +271,7 @@ offset_bottom = 41.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 60
-text = "📤"
+text = "⋯"
 
 [node name="Space4" type="Control" parent="MarginContainer/VBoxContainer/Menu/MarginContainer/HBoxContainer" unique_id=1704369159]
 custom_minimum_size = Vector2(20, 0)
