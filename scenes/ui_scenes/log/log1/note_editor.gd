@@ -33,7 +33,7 @@ func _build() -> void:
 	edit.text = original
 	edit.placeholder_text = "What happened? How did it feel?"
 	edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	edit.add_theme_font_size_override("font_size", 38)
+	edit.add_theme_font_size_override("font_size", 36)
 	edit.add_theme_constant_override("line_spacing", 8)
 	edit.context_menu_enabled = true
 	edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL

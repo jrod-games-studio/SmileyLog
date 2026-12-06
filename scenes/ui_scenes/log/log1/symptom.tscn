@@ -41,7 +41,7 @@ layout_mode = 2
 [node name="Label" type="Label" parent="M/VBoxContainer" unique_id=1548156455]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 42
 text = "Test"
 vertical_alignment = 1
 autowrap_mode = 3
@@ -131,7 +131,7 @@ scrollable = false
 [node name="value" type="Label" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/HBoxContainer" unique_id=590070885]
 custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 32
 text = "10"
 
 [node name="Control" type="Control" parent="M/VBoxContainer/PanelContainer/VBoxContainer/M/HBoxContainer" unique_id=196865274]
@@ -169,7 +169,7 @@ offset_right = 24.0
 offset_bottom = 31.5
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 42
 text = "⚙️"
 
 [node name="TextEdit" type="TextEdit" parent="M/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer2" unique_id=1974160673]
@@ -178,7 +178,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_colors/background_color = Color(0, 0, 0, 0)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 32
 placeholder_text = "Notes"
 editable = false
 context_menu_enabled = false

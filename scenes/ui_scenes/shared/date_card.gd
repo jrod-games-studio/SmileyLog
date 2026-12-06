@@ -13,12 +13,12 @@ var icon_node: Control
 func _ready() -> void:
 	_set_style(40, 8)
 	weekday.add_theme_color_override("font_color", Data.color_area)
-	weekday.add_theme_font_size_override("font_size", 30)
+	weekday.add_theme_font_size_override("font_size", 32)
 	day_month.add_theme_color_override("font_color", Data.color_font)
-	day_month.add_theme_font_size_override("font_size", 46)
+	day_month.add_theme_font_size_override("font_size", 48)
 	day_month.add_theme_font_override("font", UI.bold_font())
 	year.add_theme_color_override("font_color", Data.color_font_dim)
-	year.add_theme_font_size_override("font_size", 26)
+	year.add_theme_font_size_override("font_size", 28)
 	# small calendar icon: shows that the card opens the calendar
 	icon_node = UI.icon("calendar", "📅", 40, Data.color_font_dim)
 	add_child(icon_node)

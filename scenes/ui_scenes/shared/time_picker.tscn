@@ -30,7 +30,7 @@ size_flags_horizontal = 3
 [node name="Label" type="Label" parent="MarginContainer/HBoxContainer" unique_id=1143621096]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 42
 text = ":"
 horizontal_alignment = 1
 vertical_alignment = 1

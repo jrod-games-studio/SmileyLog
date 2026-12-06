@@ -44,7 +44,7 @@ theme_override_constants/margin_bottom = 50
 
 [node name="TextEdit" type="TextEdit" parent="MarginContainer/PanelContainer/VBoxContainer/MarginContainer" unique_id=181425430]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 42
 wrap_mode = 1
 caret_blink = true
 

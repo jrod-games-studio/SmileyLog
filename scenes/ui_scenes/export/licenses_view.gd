@@ -24,6 +24,8 @@ static func open() -> void:
 		func(): return Engine.get_license_text())
 	_entry(v, "OmnEmoji (Godot plugin)", "MIT License · © 2024-2025 gllm",
 		func(): return LicenseTexts.OMNEMOJI_MIT)
+	_entry(v, "Roboto (font)", "SIL Open Font License 1.1 · © 2011 The Roboto Project Authors",
+		func(): return LicenseTexts.ROBOTO_OFL)
 	_entry(v, "Noto Color Emoji (font)", "SIL Open Font License 1.1 · © 2022 Google Inc.",
 		func(): return LicenseTexts.NOTO_COLOR_EMOJI_OFL)
 	_entry(v, "Noto Sans (font)", "SIL Open Font License 1.1 · © 2022 The Noto Project Authors",

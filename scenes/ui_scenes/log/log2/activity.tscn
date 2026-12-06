@@ -73,7 +73,7 @@ layout_mode = 1
 custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 42
 text = "➡️"
 horizontal_alignment = 1
 
@@ -161,7 +161,7 @@ custom_minimum_size = Vector2(70, 70)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 42
 text = "+"
 
 [node name="M" type="MarginContainer" parent="M/VBoxContainer" unique_id=43397677]
