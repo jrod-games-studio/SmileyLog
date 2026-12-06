@@ -406,6 +406,9 @@ var _value_before = null
 
 func _setup_slider_touch() -> void:
 	slider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# the slider's holder is a plain Control, which would swallow the touch: let it pass
+	# on to the list, so a vertical swipe that starts on a slider scrolls the list
+	slider.get_parent().mouse_filter = Control.MOUSE_FILTER_PASS
 	_touch = Control.new()
 	_touch.mouse_filter = Control.MOUSE_FILTER_PASS
 	slider.get_parent().add_child(_touch)

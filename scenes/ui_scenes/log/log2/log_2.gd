@@ -242,31 +242,36 @@ func _convert_all_logs_to_new_format():
 	DirAccess.copy_absolute(collection_path + "/" + "set2.json", collection_path + "/" + "set2.json")
 	
 
-func save_data():
-	
-	var tmp_activity_dict = {}
-
+## The current day as {"hhmm-hhmm": [activity ids]}, read from the cards
+func collect() -> Dictionary:
+	var d := {}
 	for child in list_node.get_children():
-		
 		if child.get_meta("is_padding", false) or child.get_meta("is_padding_scroll", false) or not child.has_method("reuse") or child.is_queued_for_deletion():
 			continue
-			
-		# Important, otherwise old times
-		child.update_times()
-			
+		child.update_times()  # important, otherwise old times
 		var a_list = []
 		for a in child.sel_activities.get_children():
-			a_list.append(str(a.id))
-		
-		if len(tmp_activity_dict) == 0:
-			tmp_activity_dict = {child.time: a_list}
-		else:
-			tmp_activity_dict[child.time] = a_list
-	
+			if not a.is_queued_for_deletion():
+				a_list.append(str(a.id))
+		d[child.time] = a_list
+	return d
+
+
+func save_data():
 	var filename_new = Data.year_month_day + ".json"
-	var folder_new = Data.folder_log2 
-	Data.save_to_file(tmp_activity_dict, folder_new, filename_new)
+	Data.save_to_file(collect(), Data.folder_log2, filename_new)
 	save_set2()
+
+
+## Undo: puts a saved state of a day back (only if that day is still shown)
+func restore_day(day: String, d: Dictionary) -> void:
+	if Data.year_month_day != day or is_building:
+		return
+	Data.activity_dict = d.duplicate(true)
+	is_building = true
+	await _build_items_async(_cards())
+	save_data()
+	Data.node_main.show_saved()
 
 
 func load_set2():

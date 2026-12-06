@@ -234,6 +234,18 @@ func _on_button_edit_toggled(toggled_on: bool) -> void:
 
 
 func _on_button_delete_pressed() -> void:
-	#Data.node_log.enable_save_button()
+	var l2 = Data.node_log.log2
+	var before: Dictionary = l2.collect()
+	var day: String = Data.year_month_day
+	update_times()
+	var names := []
+	for a in sel_activities.get_children():
+		if Data.set2.has(str(a.id)):
+			names.append(UI.split_entry(Data.set2[str(a.id)])[1])
+	var span := "%s:%s–%s:%s" % [time.substr(0, 2), time.substr(2, 2), time.substr(5, 2), time.substr(7, 2)]
+	var text := tr("Deleted %s") % span
+	if not names.is_empty():
+		text += " · " + ", ".join(names)
 	self.queue_free()
-	Data.node_log.log2.auto_save()
+	l2.auto_save()
+	UndoToast.show_change(text, func(): l2.restore_day(day, before))
