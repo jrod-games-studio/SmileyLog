@@ -13,9 +13,23 @@ var _press_x := 0.0
 var _swiped := false
 
 
+var strip: DateStrip
+
+
 func _ready() -> void:
 	_set_style()
 	Data.init_current_date_time()
+	# swipeable day cards replace the arrows and the single date card
+	$MarginContainer.hide()
+	strip = DateStrip.new()
+	add_child(strip)
+	move_child(strip, 0)
+	strip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	strip.offset_top = 4
+	strip.offset_bottom = -12
+	strip.day_committed.connect(_on_strip_committed)
+	strip.center_tapped.connect(func(): CalendarOverlay.open(Data.year_month_day, go_to_day))
+	strip.jump_to(Data.day_offset)
 	_update_date()
 	# the date card fills the space between the arrows
 	date_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -61,6 +75,10 @@ const WEEKDAYS_LONG := ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 
 
 func _update_date():
+	if strip != null and strip.committed != Data.day_offset:
+		strip.jump_to(Data.day_offset)
+	elif strip != null:
+		strip.queue_redraw()
 	var key: String = Data.year_month_day
 	var off: int = Data.day_offset
 	var rel := ""
@@ -77,6 +95,15 @@ func _update_date():
 	var main := "%s, %d %s" % [tr(WEEKDAYS_LONG[Store.weekday_idx(key)]), int(key.substr(6, 2)), tr(UI.MONTHS_LONG[int(key.substr(4, 2)) - 1])]
 	var yr := key.substr(0, 4) if key.substr(0, 4) != Store.today_key().substr(0, 4) else ""
 	date_card.set_date(rel, main, yr)
+
+
+func _on_strip_committed(offset: int) -> void:
+	if offset == Data.day_offset:
+		return
+	Data.day_offset = offset
+	Data.update_date_variables(Data.get_date_offset(Data.day_offset))
+	_update_date()
+	_refresh()
 
 
 func _on_button_left_pressed() -> void:
