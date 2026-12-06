@@ -121,6 +121,7 @@ func _on_button_right_pressed() -> void:
 
 
 func _refresh():
+	UndoToast.dismiss()
 	Data.node_main.refresh_all()
 	if Data.node_chart != null:
 		Data.node_chart.on_date_changed()

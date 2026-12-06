@@ -78,6 +78,7 @@ func _on_button_log_2_pressed() -> void:
 	_refresh()
 	
 func _refresh():
+	UndoToast.dismiss()
 	if Data.menu == 1:
 		Data.node_log.show_log1_log2()
 	if Data.menu == 2:
