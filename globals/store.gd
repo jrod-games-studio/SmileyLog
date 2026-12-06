@@ -13,16 +13,19 @@ const DAY := 86400
 const RANGE_DAYS := {"d": 1, "w": 7, "m": 30, "y": 365}
 
 static var _cache := {}  # path -> {"t": modified_time, "d": dict}
+static var version := 0   # goes up whenever data or settings are saved (for result caches)
 
 
 static func invalidate_cache() -> void:
 	_cache.clear()
+	version += 1
 
 
 ## Called on every save: file times have 1 s resolution, so a file written
 ## twice within one second would otherwise be served stale from the cache.
 static func forget(path: String) -> void:
 	_cache.erase(path)
+	version += 1
 
 
 # ---------------------------------------------------------------- dates

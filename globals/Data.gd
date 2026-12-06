@@ -485,6 +485,7 @@ func delete_all_files_of_folder(folder_path_abs: String):
 		var err = DirAccess.remove_absolute(full_path)
 		if err != OK:
 			push_warning("Error deleting file: " + full_path)
+	Store.invalidate_cache()
 
 ##########################################
 # Load/Save
