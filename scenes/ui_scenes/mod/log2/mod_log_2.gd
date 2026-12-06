@@ -22,18 +22,20 @@ func _ready() -> void:
 	add_child(m)
 	UI.full_rect(m)
 	var top := UI.hbox(16)
-	var add_a := UI.button("+  Activity", "accent", 38)
+	var add_a := UI.button("+  New activity", "accent", 36)
 	add_a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_a.pressed.connect(func(): _edit_activity(""))
-	var add_g := UI.button("+  Group", "field", 38)
+	var add_g := UI.button("+  New group", "field", 36)
 	add_g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_g.pressed.connect(func(): _edit_group(""))
 	top.add_child(add_a)
 	top.add_child(add_g)
 	root.add_child(top)
-	root.add_child(UI.segmented([["groups", "My groups"], ["usage", "By usage"]], view, func(k):
+	UI.add_hint(root, "mod2", "⚙️ These are the activities for your timeline, e.g. Rest, Work or a walk. Sort them into groups to find them faster.")
+	var sw := UI.segmented([["groups", "My groups"], ["usage", "By usage"]], view, func(k):
 		view = k
-		_build_list()))
+		_build_list(), 28, true)
+	root.add_child(UI.margin(sw, 60, 0, 60, 0))
 	scroll = UI.scroll()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -133,7 +135,7 @@ func _item_row(id: String) -> Control:
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.clip_text = true
 	var u = usage.get(id)
-	var info := UI.dim_label(("%d days" % u.days) if u != null else "–", 26)
+	var info := UI.dim_label((tr("%d days") % u.days) if u != null else "–", 26)
 	h.add_child(UI.icon("drag", "⋮⋮", 44, Data.color_font_dim) if view == "groups" else UI.spacer(4, 0))
 	h.add_child(sw)
 	h.add_child(nm)

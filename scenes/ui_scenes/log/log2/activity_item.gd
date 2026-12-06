@@ -80,7 +80,7 @@ func _edit_activate(flag: bool):
 		line_edit.show()
 		button_color.show()
 		if label == "":
-			line_edit.text = "New"
+			line_edit.text = tr("New")
 		else:
 			line_edit.text = label
 	else:
@@ -113,23 +113,26 @@ func _on_button_pressed() -> void:
 func _on_button_button_down() -> void:
 	flag_is_pressed = true
 
-func _move_from_all_to_sel(parent):
+## Tapping an activity in the list adds an entry to the time span and keeps it
+## in the list, so the same activity can be added several times
+## (e.g. two cigarettes in one hour).
+func _move_from_all_to_sel(_parent):
 	_enable_save_button()
-	parent.remove_child(self)
-	# check if item is already in target
-	for child in Data.node_log.log2.node_activity.sel_activities.get_children():
-		if child.get("id") == self.id:
-			return
-	Data.node_log.log2.node_activity.sel_activities.add_child(self)
-	
+	var sel = Data.node_log.log2.node_activity.sel_activities
+	var copy = load("res://scenes/ui_scenes/log/log2/activity_item.tscn").instantiate()
+	sel.add_child(copy)
+	copy.set_style(id, color, label)
+	# small feedback on the tapped item
+	var tw := create_tween()
+	tw.tween_property(self, "modulate", Color(1.3, 1.3, 1.3), 0.08)
+	tw.tween_property(self, "modulate", Color(1, 1, 1), 0.15)
+
+
+## Tapping an entry in the time span removes just this one entry
 func _move_from_sel_to_all(parent):
 	_enable_save_button()
 	parent.remove_child(self)
-	# check if item is already in target
-	for child in Data.node_log.log2.node_activity.all_activities.get_children():
-		if child.get("id") == self.id:
-			return
-	Data.node_log.log2.node_activity.all_activities.add_child(self)
+	queue_free()
 
 
 func _on_line_edit_text_submitted(new_text: String) -> void:

@@ -30,7 +30,11 @@ func _ready() -> void:
 		arrow.text = ""
 		var ic := UI.icon("arrow_right", "", 44, Data.color_font_dim)
 		arrow.add_child(ic)
-		ic.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		ic.set_anchors_preset(Control.PRESET_CENTER)
+		ic.offset_left = -22
+		ic.offset_right = 22
+		ic.offset_top = -22
+		ic.offset_bottom = 22
 	_set_style()
 	_set_style_buttons()
 	_add_all_activities()

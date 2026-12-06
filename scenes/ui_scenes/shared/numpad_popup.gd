@@ -26,7 +26,7 @@ func _build(title: String) -> void:
 	content = UI.open_modal(title, true, 0.86)
 	content.set_meta("numpad", self)
 
-	var range_hint := UI.dim_label("Range %s – %s" % [Store.format_value(min_v), Store.format_value(max_v)], 30)
+	var range_hint := UI.dim_label(TranslationServer.translate("Range %s – %s") % [Store.format_value(min_v), Store.format_value(max_v)], 30)
 	range_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(range_hint)
 

@@ -47,7 +47,7 @@ static func open(feature_id: String, cb: Callable) -> FeatureEditor:
 
 
 func _build() -> void:
-	content = UI.open_modal("New feature" if is_new else "Edit feature", false, 0.94)
+	content = UI.open_modal("New tracker" if is_new else "Edit tracker", false, 0.94)
 	content.set_meta("editor", self)
 	var scroll := UI.scroll()
 	content.add_child(scroll)
@@ -135,7 +135,7 @@ func _build() -> void:
 	visible_check.add_theme_font_size_override("font_size", 36)
 	visible_check.focus_mode = Control.FOCUS_NONE
 	v.add_child(visible_check)
-	var hide_hint := UI.dim_label("Hidden features keep all their past data and still appear in the charts.", 26)
+	var hide_hint := UI.dim_label("Hidden trackers keep all their past data and still appear in the charts.", 26)
 	hide_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(hide_hint)
 

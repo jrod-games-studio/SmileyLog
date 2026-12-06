@@ -14,6 +14,7 @@ var vmin := 0.0
 var vmax := 10.0
 var kind := 1             # feature "positive" type (0 lower is better, 1 higher is better, 2 amount, 3 time, 4 duration)
 var selected := -1
+var bucket_labels: Array = []  # averaged mode: one label per bar (week / month / year)
 
 const PAD_L := 70.0
 const PAD_R := 14.0
@@ -95,7 +96,7 @@ func _draw() -> void:
 
 
 func _draw_weekend_bands(r: Rect2) -> void:
-	if keys.size() > 62:
+	if keys.size() > 62 or not bucket_labels.is_empty():
 		return
 	var sw := slot_w()
 	for i in keys.size():
@@ -158,7 +159,7 @@ func _draw_bars(r: Rect2) -> void:
 			var c := value_color(v)
 			var fade := 1.0 if (selected < 0 or selected == i) else 0.45
 			_rounded_bar(Rect2(cx - bw * 0.5, top, bw, r.end.y - top), bw * 0.5 if bw < 40 else 22.0, Color(c, fade), Color(c, 0.16 * fade))
-			if keys.size() <= 14:
+			if keys.size() <= 14 or (not bucket_labels.is_empty() and keys.size() <= 16):
 				var txt := Store.format_value(float(v))
 				var ts := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 28)
 				var ty: float = top - 12
@@ -275,6 +276,18 @@ func _draw_curve(r: Rect2) -> void:
 func _draw_x_labels(r: Rect2) -> void:
 	var n := keys.size()
 	var fs := 26
+	if not bucket_labels.is_empty():
+		# averaged bars: label every bar that has room
+		var last_x := -1000.0
+		for i in n:
+			var txt: String = bucket_labels[i]
+			var w := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
+			var x := x_of(i)
+			if x - w * 0.5 < last_x + 12 or x + w * 0.5 > size.x:
+				continue
+			_center_text(txt, x, r.end.y + 44, fs, Data.color_font_dim)
+			last_x = x + w * 0.5
+		return
 	if n <= 14:
 		for i in n:
 			var wk := Store.weekday_name(keys[i])
@@ -297,7 +310,8 @@ func _draw_x_labels(r: Rect2) -> void:
 					continue
 				last_x = x
 				var m := int(k.substr(4, 2))
-				var txt: String = UI.MONTHS[m - 1].substr(0, 1) if (not long and slot_w() * 30 < 60) else UI.MONTHS[m - 1]
+				var mn: String = TranslationServer.translate(UI.MONTHS[m - 1])
+				var txt: String = mn.substr(0, 1) if (not long and slot_w() * 30 < 60) else mn
 				if long and m == 1:
 					txt = k.substr(0, 4)
 				draw_line(Vector2(x, r.end.y + 4), Vector2(x, r.end.y + 18), Color(Data.color_font, 0.3), 2.0)

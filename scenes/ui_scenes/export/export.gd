@@ -71,7 +71,23 @@ func _build() -> void:
 	seg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ih.add_child(seg)
 	a.add_child(ih)
-	_action(a, "palette", "🎨", "Colors & theme", Data.THEME_PRESETS.get(Data.theme_preset, {"name": "Custom"}).name + (" (customized)" if not Data.theme_custom.is_empty() else ""), func(): ThemeEditor.open())
+	var lh := UI.hbox(16)
+	var ll := UI.dim_label("Language", 30)
+	ll.custom_minimum_size.x = 120
+	lh.add_child(ll)
+	var lopts := []
+	for c in Lang.CHOICES:
+		lopts.append([c[0], c[1]])
+	var lseg := UI.segmented(lopts, Data.lang, func(k):
+		Data.lang = k
+		Data.save_theme_settings()
+		Lang.apply(k)
+		Data.menu_after_reload = 4
+		Data.reload_ui(), 30)
+	lseg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lh.add_child(lseg)
+	a.add_child(lh)
+	_action(a, "palette", "🎨", "Colors & theme", tr(Data.THEME_PRESETS.get(Data.theme_preset, {"name": "Custom"}).name) + (" " + tr("(customized)") if not Data.theme_custom.is_empty() else ""), func(): ThemeEditor.open())
 
 	# --- support / about
 	if is_fdroid_build():
@@ -105,7 +121,7 @@ func _open_data_menu() -> void:
 	_action(v, "save", "💾", "Save backup to…", "Choose a folder on this phone", close.call(_save_backup_to))
 	_action(v, "restore", "📥", "Restore from backup…", "You'll see what's inside before anything changes", close.call(_restore_pick))
 	v.add_child(UI.margin(UI.label("Spreadsheet (.csv)", 38), 0, 24, 0, 0))
-	_action(v, "table", "📊", "Daily features", "One row per day, one column per feature", close.call(func(): _share_csv("daily")))
+	_action(v, "table", "📊", "Daily check-in", "One row per day, one column per tracker", close.call(func(): _share_csv("daily")))
 	_action(v, "timeline", "🕒", "Timeline", "One row per activity and time span", close.call(func(): _share_csv("timeline")))
 
 
@@ -208,14 +224,14 @@ func _update_last_backup() -> void:
 	for f in ([] if folder == "" else Data.get_sorted_filenames(folder, ".json")):
 		newest = max(newest, FileAccess.get_modified_time(folder + "/" + f))
 	if last_backup_label != null:
-		last_backup_label.text = "No backup made yet" if newest == 0 else "Last backup: " + Time.get_datetime_string_from_unix_time(newest + int(Time.get_time_zone_from_system().bias) * 60, true).substr(0, 16)
+		last_backup_label.text = tr("No backup made yet") if newest == 0 else tr("Last backup: %s") % Time.get_datetime_string_from_unix_time(newest + int(Time.get_time_zone_from_system().bias) * 60, true).substr(0, 16)
 
 
 func _share_file(path: String) -> void:
 	if share != null:
 		share.shareFile(path)
 	else:
-		UI.toast("Saved to " + path)
+		UI.toast(tr("Saved to %s") % path)
 		OS.shell_show_in_file_manager(path)
 
 
@@ -265,25 +281,25 @@ func _on_restore_picked(status: bool, paths: PackedStringArray, _filter: int) ->
 ## Checks a backup and returns a description of problems ("" = ok)
 static func validate_backup(d) -> String:
 	if typeof(d) != TYPE_DICTIONARY:
-		return "This is not a backup file of this app."
+		return TranslationServer.translate("This is not a backup file of this app.")
 	for k in ["log1", "log2", "set1", "set2"]:
 		if not d.has(k) or typeof(d[k]) != TYPE_DICTIONARY:
-			return "The file is missing \"%s\" – it is not a complete backup." % k
+			return TranslationServer.translate("The file is missing \"%s\" – it is not a complete backup.") % k
 	for day in d.log1:
 		if not (str(day).length() == 8 and str(day).is_valid_int()) or typeof(d.log1[day]) != TYPE_DICTIONARY:
-			return "Unexpected entry in the daily data: " + str(day)
+			return TranslationServer.translate("Unexpected entry in the daily data: %s") % str(day)
 	for day in d.log2:
 		if not (str(day).length() == 8 and str(day).is_valid_int()) or typeof(d.log2[day]) != TYPE_DICTIONARY:
-			return "Unexpected entry in the timeline data: " + str(day)
+			return TranslationServer.translate("Unexpected entry in the timeline data: %s") % str(day)
 	if Store.set1_ids_sorted(d.set1).is_empty():
-		return "The backup contains no features."
+		return TranslationServer.translate("The backup contains no trackers.")
 	return ""
 
 
 func preview_restore(d) -> void:
 	var problem := validate_backup(d)
 	if problem != "":
-		UI.confirm("Can't restore", problem + "\n\nNothing was changed.", "OK", func(): pass)
+		UI.confirm("Can't restore", problem + "\n\n" + tr("Nothing was changed."), "OK", func(): pass)
 		return
 	var days := []
 	for k in d.log1:
@@ -292,11 +308,11 @@ func preview_restore(d) -> void:
 		if not (str(k) in days):
 			days.append(str(k))
 	days.sort()
-	var text := "This backup contains:\n• %d days of daily features\n• %d days of timeline\n• %d features, %d activities" % [
+	var text := tr("This backup contains:\n• %d days of daily check-ins\n• %d days of timeline\n• %d trackers, %d activities") % [
 		d.log1.size(), d.log2.size(), Store.set1_ids_sorted(d.set1).size(), Store.set2_ids(d.set2).size()]
 	if not days.is_empty():
-		text += "\n• from %s to %s" % [Store.pretty_date(days[0], true), Store.pretty_date(days[-1], true)]
-	text += "\n\nRestoring REPLACES everything currently in the app. A safety backup of the current state is saved first (you can share it from the private backups afterwards)."
+		text += "\n" + tr("• from %s to %s") % [Store.pretty_date(days[0], true), Store.pretty_date(days[-1], true)]
+	text += "\n\n" + tr("Restoring REPLACES everything currently in the app. A safety backup of the current state is saved first (you can share it from the private backups afterwards).")
 	UI.confirm("Restore this backup?", text, "Replace my data", func(): extract_file_to_logs(d), true)
 
 

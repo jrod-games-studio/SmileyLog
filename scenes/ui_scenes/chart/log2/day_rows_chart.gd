@@ -87,7 +87,7 @@ func _draw() -> void:
 			var mk := k.substr(0, 6)
 			if mk != last_month:
 				last_month = mk
-				var mtxt: String = UI.MONTHS[int(k.substr(4, 2)) - 1]
+				var mtxt: String = TranslationServer.translate(UI.MONTHS[int(k.substr(4, 2)) - 1])
 				if k.substr(4, 2) == "01" or i == 0:
 					mtxt += " " + k.substr(2, 2)
 				draw_line(Vector2(0, y - 1), Vector2(size.x, y - 1), Color(Data.color_font, 0.12), 1.0)
