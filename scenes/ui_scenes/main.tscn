@@ -117,7 +117,7 @@ grow_vertical = 2
 theme_override_font_sizes/font_size = 30
 
 [node name="Top" type="Control" parent="MarginContainer/VBoxContainer" unique_id=322683082]
-custom_minimum_size = Vector2(0, 224)
+custom_minimum_size = Vector2(0, 280)
 layout_mode = 2
 
 [node name="CalendarMenu" parent="MarginContainer/VBoxContainer/Top" unique_id=869222281 instance=ExtResource("2_chdvd")]

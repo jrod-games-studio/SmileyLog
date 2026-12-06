@@ -58,8 +58,9 @@ func _set_style():
 			ic.set_anchors_preset(Control.PRESET_CENTER)
 			ic.offset_left = -34
 			ic.offset_right = 34
-			ic.offset_top = -52
-			ic.offset_bottom = 16
+			# with captions the icon sits higher, without them it is centered
+			ic.offset_top = -52 if Data.show_labels else -34
+			ic.offset_bottom = 16 if Data.show_labels else 34
 			pair[0].set_meta("icon", ic)
 		# text label under the icon (standard Android navigation bar)
 		var cap := UI.label(NAV_NAMES[pair[1]], 26, Data.color_font_dim, HORIZONTAL_ALIGNMENT_CENTER)
@@ -71,6 +72,7 @@ func _set_style():
 		cap.offset_top = -50
 		cap.offset_bottom = -12
 		pair[0].set_meta("caption", cap)
+		cap.visible = Data.show_labels
 	space_l.custom_minimum_size = Vector2(Data.margin_side,0)
 	space_r.custom_minimum_size = Vector2(Data.margin_side,0)
 

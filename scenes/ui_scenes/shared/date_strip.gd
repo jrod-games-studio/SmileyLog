@@ -13,6 +13,12 @@ signal center_tapped
 const VISIBLE := 5             # cards across the width
 const COMMIT_DELAY := 0.15     # seconds of rest before the day is loaded
 const SNAP_SPEED := 14.0       # higher = snaps faster
+# text sizes of the middle card (side cards are scaled down)
+const FS_REL := 28
+const FS_WD := 34
+const FS_DAY := 76
+const FS_MON := 30
+const GAP := 4.0
 
 var pos := 0.0                 # day offset at the center (float while moving)
 var target := 0.0              # where the strip is moving to
@@ -26,8 +32,6 @@ var _vel := 0.0                # days per second while dragging
 var _last_x := 0.0
 var _last_t := 0
 var _rest := 0.0
-var _status_cache := {}        # key -> [log1 status, log2 status]
-var _status_version := -1
 var _font: Font
 var _bold: Font
 
@@ -121,16 +125,6 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-func _status(key: String) -> Array:
-	if _status_version != Store.version:
-		_status_cache.clear()
-		_status_version = Store.version
-	if not _status_cache.has(key):
-		var active := Store.set1_ids_sorted(Data.set1, true)
-		_status_cache[key] = [Store.log1_status(key, active), Store.log2_status(key)]
-	return _status_cache[key]
-
-
 func _rel_text(off: int) -> String:
 	if off == 0:
 		return tr("Today")
@@ -154,8 +148,8 @@ func _draw() -> void:
 		order.append(d)
 	order.sort_custom(func(a, b): return abs(a - pos) > abs(b - pos))
 	# text scale so that the full middle card (with the relative line) fits
-	var full := _font.get_height(21) + _font.get_height(26) + _bold.get_ascent(58) + _bold.get_descent(58) * 0.3 + _font.get_height(24) + 12.0
-	var k: float = min(1.0, h * 0.9 * 0.86 / full)
+	var full := _font.get_height(FS_REL) + _font.get_height(FS_WD) + _bold.get_ascent(FS_DAY) + _bold.get_descent(FS_DAY) * 0.3 + _font.get_height(FS_MON) + 3 * GAP
+	var k: float = min(1.0, h * 0.9 * 0.8 / full)
 	for d in order:
 		var dist: float = abs(d - pos)
 		if dist > 3.2:
@@ -172,7 +166,6 @@ func _draw() -> void:
 		var bg: Color = Data.color_sep2.lerp(Data.color_area, 0.16 * center_amt)
 		var sb := UI.box(Color(bg, alpha), int(30 * sc), int(round(4 * center_amt)), Color(Data.color_area, center_amt))
 		draw_style_box(sb, r)
-		var weekend := Store.is_weekend(key)
 		var col_main: Color = Color(Data.color_font, alpha)
 		var col_dim: Color = Color(Data.color_font_dim, alpha)
 		var wd := tr(UI.WEEKDAYS[Store.weekday_idx(key)])
@@ -180,14 +173,14 @@ func _draw() -> void:
 		var mon := tr(UI.MONTHS[int(key.substr(4, 2)) - 1])
 		if key.substr(0, 4) != today.substr(0, 4):
 			mon += " " + key.substr(2, 2).insert(0, "'")
-		var fs_wd := int(26 * sc * k)
-		var fs_day := int(58 * sc * k)
-		var fs_mon := int(24 * sc * k)
-		var fs_rel := int(21 * sc * k)
+		var fs_wd := int(FS_WD * sc * k)
+		var fs_day := int(FS_DAY * sc * k)
+		var fs_mon := int(FS_MON * sc * k)
+		var fs_rel := int(FS_REL * sc * k)
 		# lines: [relative] weekday / day / month, centered as one block. The relative
 		# line ("Today", "3 days ago") fades in when the day locks in; the block slides
 		# smoothly to make room for it.
-		var gap := 4.0 * sc * k
+		var gap := GAP * sc * k
 		var lh_wd := _font.get_height(fs_wd)
 		var lh_day := _bold.get_ascent(fs_day) + _bold.get_descent(fs_day) * 0.3
 		var lh_mon := _font.get_height(fs_mon)
@@ -197,19 +190,16 @@ func _draw() -> void:
 		if center_amt > 0.01:
 			_center_text(_font, _rel_text(d), cx, y + _font.get_ascent(fs_rel), fs_rel, Color(Data.color_area, center_amt), cw - 14)
 			y += (lh_rel + gap) * center_amt
-		_center_text(_font, wd, cx, y + _font.get_ascent(fs_wd), fs_wd, Color(Data.color_area2, alpha) if weekend else col_dim, cw)
+		_center_text(_font, wd, cx, y + _font.get_ascent(fs_wd), fs_wd, col_dim, cw)
 		y += lh_wd + gap
 		_center_text(_bold, day, cx, y + _bold.get_ascent(fs_day), fs_day, col_main, cw)
 		y += lh_day + gap
 		_center_text(_font, mon, cx, y + _font.get_ascent(fs_mon), fs_mon, col_dim, cw)
-		# small dot: is this day filled in? (for the sub-tab that is open)
-		var st: int = _status(key)[0 if Data.mode_log1_log2 == 1 else 1]
-		if st > 0:
-			var dp := Vector2(r.end.x - 24 * sc, r.position.y + 24 * sc)
-			if st == 2:
-				draw_circle(dp, 6 * sc, Color(Data.color_area, alpha))
-			else:
-				draw_arc(dp, 5 * sc, 0, TAU, 16, Color(Data.color_area, alpha), 2.5 * sc, true)
+		# today: a short bar at the bottom of its card
+		if d == 0:
+			var bw := cw * 0.36
+			var bh := 7.0 * sc
+			draw_style_box(UI.box(Color(Data.color_area2, alpha), int(bh)), Rect2(cx - bw * 0.5, r.end.y - bh - 12.0 * sc, bw, bh))
 
 
 func _center_text(f: Font, t: String, cx: float, baseline: float, fs: int, col: Color, max_w: float) -> void:
