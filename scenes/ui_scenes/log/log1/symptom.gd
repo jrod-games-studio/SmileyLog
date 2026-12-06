@@ -23,6 +23,7 @@ var grabber_area = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	_setup_slider_touch()
 	_set_style()
 	_set_note_style()
 	_set_button_style()
@@ -384,5 +385,110 @@ func set_note(text: String) -> void:
 
 
 func _on_h_slider_drag_ended(value_changed: bool) -> void:
+	Data.node_log.log1.auto_save()
+	Data.node_log.log1.update_group_counts()
+
+
+# ---------------------------------------------------------------- touch on the slider
+# The slider itself ignores touches (Godot's slider jumps to the finger on touch-down,
+# which changed values by accident while scrolling the list). A transparent layer on top
+# decides: mostly vertical movement -> the list scrolls; a clear sideways drag -> the
+# slider follows the finger. A tap alone changes nothing (the number pad is for typing).
+
+const SLIDE_START := 16.0  # px of sideways movement before the slider moves (list scrolls after 24)
+
+var _touch: Control
+var _t_press := Vector2.ZERO
+var _t_decided := false
+var _t_sliding := false
+var _value_before = null
+
+
+func _setup_slider_touch() -> void:
+	slider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_touch = Control.new()
+	_touch.mouse_filter = Control.MOUSE_FILTER_PASS
+	slider.get_parent().add_child(_touch)
+	_touch.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_touch.gui_input.connect(_on_slider_touch)
+
+
+func _on_slider_touch(ev: InputEvent) -> void:
+	if UI.is_press(ev):
+		_t_press = ev.position
+		_t_decided = false
+		_t_sliding = false
+	elif ev is InputEventMouseMotion and (ev.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		var d: Vector2 = ev.position - _t_press
+		if not _t_decided and d.length() > SLIDE_START:
+			_t_decided = true
+			_t_sliding = abs(d.x) > abs(d.y) * 1.5
+			if _t_sliding:
+				_value_before = value
+		if _t_sliding:
+			_touch.accept_event()  # don't scroll the list while sliding
+			_slide_to(ev.global_position.x)
+	elif UI.is_release(ev):
+		if _t_sliding:
+			_touch.accept_event()
+			_on_h_slider_drag_ended(true)
+			_offer_undo(_value_before)
+		_t_decided = false
+		_t_sliding = false
+
+
+func _slide_to(global_x: float) -> void:
+	var gw := 0.0
+	var g: Texture2D = slider.get_theme_icon("grabber")
+	if g != null:
+		gw = g.get_width()
+	var lx: float = global_x - slider.global_position.x
+	var span: float = max(1.0, slider.size.x - gw)
+	var ratio: float = clamp((lx - gw * 0.5) / span, 0.0, 1.0)
+	slider.value = slider.min_value + ratio * (slider.max_value - slider.min_value)
+	if value == null:
+		_on_h_slider_value_changed(slider.value)  # first value: value_changed may not fire for 0
+
+
+## Shows "Energy: 6 → 4  Undo" after a change by sliding
+var _undo_origin = null  # value before the first of several quick changes
+
+
+func _offer_undo(before) -> void:
+	var key := "slider:" + str(id)
+	if UndoToast.active_key() == key:
+		before = _undo_origin  # undo goes back to before the first change
+	else:
+		_undo_origin = before
+	var now = value
+	if before == now or (before != null and now != null and abs(float(before) - float(now)) < 0.0001):
+		if UndoToast.active_key() == key:
+			UndoToast.dismiss()  # moved back to where it was: nothing to undo
+		return
+	var a := "–" if before == null else Store.format_value(before)
+	var b := "–" if now == null else Store.format_value(now)
+	var my_id = id
+	var restore = before
+	var day: String = Data.year_month_day
+	UndoToast.show_change("%s: %s → %s" % [label.text, a, b], func(): _restore_value(my_id, restore, day), key)
+
+
+func _restore_value(for_id, v, day: String) -> void:
+	# the card may have been reused for another day meanwhile: never write into that day
+	if not is_instance_valid(self) or id != for_id or Data.year_month_day != day:
+		return
+	slider.set_block_signals(true)
+	if v == null:
+		value = null
+		slider.value = 0
+		value_node.text = "–"
+		Data.symptoms_dict[id].v = null
+	else:
+		value = float(v)
+		slider.value = v
+		value_node.text = Store.format_value(v)
+		Data.symptoms_dict[id].v = _normalize_value(float(v))
+	slider.set_block_signals(false)
+	_update_color()
 	Data.node_log.log1.auto_save()
 	Data.node_log.log1.update_group_counts()

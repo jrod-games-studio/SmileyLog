@@ -75,6 +75,7 @@ func _set_style():
 	space_r.custom_minimum_size = Vector2(Data.margin_side,0)
 
 func _activate_scene(scene_name):
+	UndoToast.dismiss()
 	_tint_nav(scene_name)
 	if scene_name == "Log":
 		node_calendar.show()
