@@ -24,6 +24,14 @@ static func box(bg: Color, radius := RADIUS, border := 0, border_color := Color(
 	return sb
 
 
+## Width of the app screen in UI pixels (1080 at normal text size, less when the
+## text size setting makes everything bigger)
+static func view_width() -> float:
+	if Data.node_main != null and Data.node_main.is_inside_tree():
+		return Data.node_main.get_viewport_rect().size.x
+	return 1080.0 / Data.ui_scale
+
+
 # ---------------------------------------------------------------- type scale
 # Like Android's type scale: a few fixed text sizes instead of many slightly
 # different ones. Sizes passed to the helpers below snap to the nearest step.
@@ -265,7 +273,7 @@ static func open_modal(title: String, close_on_dim := true, width_ratio := 0.9) 
 	full_rect(center)
 	root.center = center
 	var card := panel(Data.color_sep2, 48, 44)
-	card.custom_minimum_size.x = 1080 * width_ratio
+	card.custom_minimum_size.x = view_width() * width_ratio
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.add_child(card)
 	var v := vbox(28)
@@ -363,9 +371,10 @@ static func toast(text: String) -> void:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Data.node_main.add_child(p)
 	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	p.custom_minimum_size.x = 900
 	var vs: Vector2 = Data.node_main.get_viewport_rect().size
-	p.position = Vector2((vs.x - 900) * 0.5, vs.y - 420)
+	var pw: float = min(900.0, vs.x - 120.0)
+	p.custom_minimum_size.x = pw
+	p.position = Vector2((vs.x - pw) * 0.5, vs.y - 420)
 	var tw := p.create_tween()
 	tw.tween_interval(2.4)
 	tw.tween_property(p, "modulate", Color(1, 1, 1, 0), 0.4)
