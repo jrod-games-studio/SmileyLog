@@ -70,17 +70,18 @@ static func _entry(parent: Control, title: String, sub: String, text_fn: Callabl
 	var b := UI.button(TranslationServer.translate("Show license text"), "ghost", 28, Vector2(0, 80))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	v.add_child(b)
-	var body: Label = null
+	var st := {"body": null}  # lambdas copy local variables, so keep state in a dictionary
 	b.pressed.connect(func():
-		if body == null:
-			body = UI.dim_label("", 22)
-			body.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-			body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			body.text = reflow(text_fn.call()) if flow else text_fn.call()
-			v.add_child(body)
+		if st.body == null:
+			var l := UI.dim_label("", 22)
+			l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.text = reflow(text_fn.call()) if flow else text_fn.call()
+			v.add_child(l)
+			st.body = l
 		else:
-			body.visible = not body.visible
-		b.text = TranslationServer.translate("Hide license text" if body.visible else "Show license text"))
+			st.body.visible = not st.body.visible
+		b.text = TranslationServer.translate("Hide license text" if st.body.visible else "Show license text"))
 	parent.add_child(card)
 
 
