@@ -22,5 +22,5 @@ covered by this license. Modified versions must use a different name and icon.
 
 The full license texts of all components above, including the third-party parts
 of the Godot Engine, are shown inside the app under
-**Data → About → Open-source licenses**. To update the bundled texts after
+the last menu tab (**⋯**) under **About → Open-source licenses**. To update the bundled texts after
 changing a license file, run `python3 _dev/gen_licenses.py`.
