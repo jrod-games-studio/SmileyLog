@@ -158,6 +158,7 @@ var theme_preset := "original"
 var theme_custom := {}  # role -> hex, overrides on top of the preset
 ## "auto" (language of the phone), "en", "de"
 var lang := "auto"
+var show_labels := true  # text under the menu icons and next to the sub-tab icons
 ## "emoji" (phone emojis), "line" (assets/icons) or "color" (assets/icons_color)
 var icon_style := "color"
 
@@ -198,11 +199,12 @@ func load_theme_settings() -> void:
 		theme_custom = d.get("custom", {})
 		icon_style = str(d.get("icons", "color"))
 		lang = str(d.get("lang", "auto"))
+		show_labels = bool(d.get("labels", true))
 	apply_palette(current_palette())
 
 
 func save_theme_settings() -> void:
-	save_to_file({"preset": theme_preset, "custom": theme_custom, "icons": icon_style, "lang": lang}, folder_settings, "theme.json")
+	save_to_file({"preset": theme_preset, "custom": theme_custom, "icons": icon_style, "lang": lang, "labels": show_labels}, folder_settings, "theme.json")
 
 
 func build_godot_theme() -> Theme:

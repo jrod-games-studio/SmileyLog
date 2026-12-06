@@ -60,34 +60,20 @@ func _build() -> void:
 
 	# --- appearance
 	var a := _section(v, "Appearance", "")
-	var ih := UI.hbox(16)
-	var il := UI.dim_label("Icons", 30)
-	il.custom_minimum_size.x = 120
-	ih.add_child(il)
-	var seg := UI.segmented([["color", "Colorful"], ["line", "Simple"], ["emoji", "Emoji"]], Data.icon_style, func(k):
+	# each setting: its name above, the choices below over the full width
+	_setting(a, "Icons", UI.segmented([["color", "Colorful"], ["line", "Simple"], ["emoji", "Emoji"]], Data.icon_style, func(k):
 		Data.icon_style = k
-		Data.save_theme_settings()
-		Data.menu_after_reload = 4
-		Data.reload_ui(), 30)
-	seg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ih.add_child(seg)
-	a.add_child(ih)
-	var lh := UI.hbox(16)
-	var ll := UI.dim_label("Language", 30)
-	ll.custom_minimum_size.x = 120
-	lh.add_child(ll)
+		_save_and_reload(), 30))
 	var lopts := []
 	for c in Lang.CHOICES:
 		lopts.append([c[0], c[1]])
-	var lseg := UI.segmented(lopts, Data.lang, func(k):
+	_setting(a, "Language", UI.segmented(lopts, Data.lang, func(k):
 		Data.lang = k
-		Data.save_theme_settings()
 		Lang.apply(k)
-		Data.menu_after_reload = 4
-		Data.reload_ui(), 30)
-	lseg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lh.add_child(lseg)
-	a.add_child(lh)
+		_save_and_reload(), 30))
+	_setting(a, "Text under the menu icons", UI.segmented([["1", "Show"], ["0", "Hide"]], "1" if Data.show_labels else "0", func(k):
+		Data.show_labels = k == "1"
+		_save_and_reload(), 30))
 	_action(a, "palette", "🎨", "Colors & theme", tr(Data.THEME_PRESETS.get(Data.theme_preset, {"name": "Custom"}).name) + (" " + tr("(customized)") if not Data.theme_custom.is_empty() else ""), func(): ThemeEditor.open())
 
 	# --- support / about
@@ -219,6 +205,20 @@ func _rotate_backups() -> void:
 	for i in range(KEEP_BACKUPS, files.size()):
 		DirAccess.remove_absolute(folder + "/" + files[i])
 		DirAccess.remove_absolute(folder + "/" + files[i] + ".bak")
+
+
+func _setting(parent: Control, title: String, control: Control) -> void:
+	var box := UI.vbox(8)
+	box.add_child(UI.dim_label(title, 28))
+	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(control)
+	parent.add_child(box)
+
+
+func _save_and_reload() -> void:
+	Data.save_theme_settings()
+	Data.menu_after_reload = 4
+	Data.reload_ui()
 
 
 func _update_last_backup() -> void:
