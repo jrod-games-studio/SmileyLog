@@ -35,9 +35,25 @@ func _ready() -> void:
 		ic.offset_right = 22
 		ic.offset_top = -22
 		ic.offset_bottom = 22
+	_fit_width()
 	_set_style()
 	_set_style_buttons()
 	_edit_activate(false)  # the activity picker is built on first use (see _edit_activate)
+
+
+## With a large text size the screen is narrower in UI pixels: make the time wheels
+## and the gaps between them smaller so the row (and the pencil) still fits.
+func _fit_width() -> void:
+	var row := get_node("M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer")
+	var picker_w: float = clamp((UI.view_width() - 420.0) / 2.0, 220.0, 300.0)
+	for side in ["From", "To"]:
+		row.get_node(side).custom_minimum_size.x = picker_w
+		row.get_node(side + "/TimePicker").custom_minimum_size.x = picker_w
+	if picker_w < 300.0:
+		row.get_node("Label").custom_minimum_size.x = 36
+		row.get_node("Control").custom_minimum_size.x = 8
+		for n in ["Delete", "Edit"]:
+			row.get_node(n).custom_minimum_size.x = 90
 
 
 func _set_style():
@@ -187,7 +203,7 @@ func _add_all_activities():
 	for sec in sections:
 		if sec[0] != "":
 			var h = UI.label(sec[0], 30, Data.color_font_dim)
-			h.custom_minimum_size = Vector2(900, 70)
+			h.custom_minimum_size = Vector2(UI.view_width() - 180.0, 70)  # full line: starts a new row
 			h.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 			all_activities.add_child(h)
 		for ac in sec[1]:

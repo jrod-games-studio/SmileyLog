@@ -61,6 +61,13 @@ func _build() -> void:
 	# --- appearance
 	var a := _section(v, "Appearance", "")
 	# each setting: its name above, the choices below over the full width
+	var cur_scale := "1.0"
+	for o in Data.UI_SCALES:
+		if abs(float(o[0]) - Data.ui_scale) < 0.01:
+			cur_scale = o[0]
+	_setting(a, "Text size", UI.segmented(Data.UI_SCALES, cur_scale, func(k):
+		Data.ui_scale = float(k)
+		_save_and_reload(), 28))
 	_setting(a, "Icons", UI.segmented([["color", "Colorful"], ["line", "Simple"], ["emoji", "Emoji"]], Data.icon_style, func(k):
 		Data.icon_style = k
 		_save_and_reload(), 30))

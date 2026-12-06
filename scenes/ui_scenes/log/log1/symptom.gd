@@ -25,10 +25,24 @@ var grabber_area = null
 func _ready() -> void:
 	_setup_slider_touch()
 	_set_style()
+	_fit_width()
 	_set_note_style()
 	_set_button_style()
 	_set_slider_style()
 	_set_value_style()
+
+
+## With a large text size the screen is narrower in UI pixels: slim the parts next
+## to the slider so the slider itself keeps a useful length.
+func _fit_width() -> void:
+	if UI.view_width() >= 1000.0:
+		return
+	var inner := get_node("M/VBoxContainer/PanelContainer/VBoxContainer/M")
+	inner.add_theme_constant_override("margin_left", 22)
+	inner.add_theme_constant_override("margin_right", 22)
+	get_node("M/VBoxContainer/PanelContainer/VBoxContainer/M/HBoxContainer/HBoxContainer/Control0").custom_minimum_size.x = 80
+	value_node.custom_minimum_size.x = 100
+	final.custom_minimum_size.x = 84
 
 
 func _set_value_style():

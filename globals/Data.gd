@@ -159,6 +159,8 @@ var theme_custom := {}  # role -> hex, overrides on top of the preset
 ## "auto" (language of the phone), "en", "de"
 var lang := "auto"
 var show_labels := true  # text under the menu icons and next to the sub-tab icons
+var ui_scale := 1.0      # text size setting: the whole interface is scaled
+const UI_SCALES := [["0.9", "Small"], ["1.0", "Normal"], ["1.15", "Large"], ["1.3", "Extra large"]]
 ## "emoji" (phone emojis), "line" (assets/icons) or "color" (assets/icons_color)
 var icon_style := "color"
 
@@ -200,11 +202,12 @@ func load_theme_settings() -> void:
 		icon_style = str(d.get("icons", "color"))
 		lang = str(d.get("lang", "auto"))
 		show_labels = bool(d.get("labels", true))
+		ui_scale = clamp(float(d.get("scale", 1.0)), 0.8, 1.5)
 	apply_palette(current_palette())
 
 
 func save_theme_settings() -> void:
-	save_to_file({"preset": theme_preset, "custom": theme_custom, "icons": icon_style, "lang": lang, "labels": show_labels}, folder_settings, "theme.json")
+	save_to_file({"preset": theme_preset, "custom": theme_custom, "icons": icon_style, "lang": lang, "labels": show_labels, "scale": ui_scale}, folder_settings, "theme.json")
 
 
 const APP_FONT := "res://assets/fonts/Roboto.ttf"
@@ -293,6 +296,7 @@ func build_godot_theme() -> Theme:
 
 func apply_godot_theme() -> void:
 	get_tree().root.theme = build_godot_theme()
+	get_tree().root.content_scale_factor = ui_scale  # text size setting
 
 
 func _ready() -> void:
