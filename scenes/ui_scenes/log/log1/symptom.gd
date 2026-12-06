@@ -138,6 +138,23 @@ func _set_button_style(corner=20, border=8):
 	button_notes.add_theme_stylebox_override("focus", focus)
 
 
+const GLOW_SIZE := 110  # px; ~1.85 x the bar thickness (60 px), the same ratio as before the bars got thicker
+static var _glow: Texture2D = null
+
+
+## The glow image (white circle fading out) in a size that fits the thick bar.
+## Scaled from assets/ui/light.png so it keeps the same look.
+static func _glow_texture() -> Texture2D:
+	if _glow == null:
+		var src: Texture2D = load("res://assets/ui/light.png")
+		var img := src.get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.resize(GLOW_SIZE, GLOW_SIZE, Image.INTERPOLATE_CUBIC)
+		_glow = ImageTexture.create_from_image(img)
+	return _glow
+
+
 func _set_slider_style():
 	# Slider body
 	slider_style = StyleBoxFlat.new()
@@ -166,6 +183,10 @@ func _set_slider_style():
 	slider.add_theme_stylebox_override("slider", slider_style)
 	slider.add_theme_stylebox_override("grabber_area", grabber_area)
 	slider.add_theme_stylebox_override("grabber_area_highlight", grabber_area)
+	# glow at the tip of the bar, scaled to the bar thickness
+	var glow := _glow_texture()
+	slider.add_theme_icon_override("grabber", glow)
+	slider.add_theme_icon_override("grabber_highlight", glow)
 
 
 func set_symptom(id_new, label_text, min_value, max_value, positive_new, value_new, note_new, flag_text):
