@@ -95,10 +95,12 @@ func _build() -> void:
 		var d := _section(v, "Support", "This app is free and has no ads. If it helps you, you can support its development.")
 		_action(d, "heart", "❤️", "Donate", "PayPal, GitHub Sponsors or Liberapay", func(): OS.shell_open(SUPPORT_URL))
 		_action(d, "chat", "💬", "Feedback & bug reports", "Report a bug or suggest a feature", func(): OS.shell_open(FEEDBACK_URL))
+		_action(d, "license", "📜", "Open-source licenses", "Software used in this app", func(): LicensesView.open())
 	else:
 		var d := _section(v, "About", "This app is free, has no ads and no tracking. News, source code and contact are on the project website.")
 		_action(d, "globe", "🌐", "Project website", HOMEPAGE_URL.replace("https://", ""), func(): OS.shell_open(HOMEPAGE_URL))
 		_action(d, "chat", "💬", "Feedback & bug reports", "Report a bug or suggest a feature", func(): OS.shell_open(FEEDBACK_URL))
+		_action(d, "license", "📜", "Open-source licenses", "Software used in this app", func(): LicensesView.open())
 
 	var priv := UI.dim_label("Your data is stored only on this phone unless you share or save a backup.", 26)
 	priv.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
