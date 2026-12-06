@@ -139,19 +139,26 @@ func _set_button_style(corner=20, border=8):
 
 
 const GLOW_SIZE := 110  # px; ~1.85 x the bar thickness (60 px), the same ratio as before the bars got thicker
+const GLOW_SHIFT := 22  # px the glow sits to the left of the bar end, inside the rounded tip
 static var _glow: Texture2D = null
 
 
 ## The glow image (white circle fading out) in a size that fits the thick bar.
-## Scaled from assets/ui/light.png so it keeps the same look.
+## Scaled from assets/ui/light.png so it keeps the same look. Godot centers the
+## grabber image on the end of the bar, so the glow is placed in a wider, transparent
+## image with empty space on the right: that moves it GLOW_SHIFT px into the tip.
 static func _glow_texture() -> Texture2D:
 	if _glow == null:
 		var src: Texture2D = load("res://assets/ui/light.png")
 		var img := src.get_image()
 		if img.is_compressed():
 			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
 		img.resize(GLOW_SIZE, GLOW_SIZE, Image.INTERPOLATE_CUBIC)
-		_glow = ImageTexture.create_from_image(img)
+		var wide := Image.create_empty(GLOW_SIZE + 2 * GLOW_SHIFT, GLOW_SIZE, false, Image.FORMAT_RGBA8)
+		wide.fill(Color(1, 1, 1, 0))
+		wide.blit_rect(img, Rect2i(0, 0, GLOW_SIZE, GLOW_SIZE), Vector2i(0, 0))
+		_glow = ImageTexture.create_from_image(wide)
 	return _glow
 
 
