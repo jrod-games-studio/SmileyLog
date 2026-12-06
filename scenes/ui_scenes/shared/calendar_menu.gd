@@ -9,10 +9,37 @@ extends Control
 @onready var space_r = get_node("MarginContainer/HBoxContainer/space4")
 
 # Called when the node enters the scene tree for the first time.
+var _press_x := 0.0
+var _swiped := false
+
+
 func _ready() -> void:
 	_set_style()
 	Data.init_current_date_time()
 	_update_date()
+	# the date card fills the space between the arrows
+	date_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	date_card.custom_minimum_size.y = 150
+	for n in ["MarginContainer/HBoxContainer/space2", "MarginContainer/HBoxContainer/space3"]:
+		get_node(n).size_flags_horizontal = Control.SIZE_FILL
+		get_node(n).custom_minimum_size.x = 16
+	$MarginContainer/HBoxContainer/ButtonRight.size_flags_horizontal = Control.SIZE_SHRINK_END
+	date_card.gui_input.connect(_on_card_input)
+
+
+## swipe left / right on the date card = next / previous day
+func _on_card_input(ev: InputEvent) -> void:
+	if UI.is_press(ev):
+		_press_x = ev.position.x
+		_swiped = false
+	elif UI.is_release(ev):
+		var dx: float = ev.position.x - _press_x
+		if abs(dx) > 110:
+			_swiped = true
+			if dx > 0:
+				_on_button_left_pressed()
+			else:
+				_on_button_right_pressed()
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -30,8 +57,26 @@ func _set_style():
 	space_r.custom_minimum_size = Vector2(Data.margin_side, 0)
 
 
+const WEEKDAYS_LONG := ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
 func _update_date():
-	date_card.set_date(Data.weekday, str(Data.datetime["day"]) + " " + Data.month_name, Data.year)
+	var key: String = Data.year_month_day
+	var off: int = Data.day_offset
+	var rel := ""
+	if off == 0:
+		rel = tr("Today")
+	elif off == -1:
+		rel = tr("Yesterday")
+	elif off == 1:
+		rel = tr("Tomorrow")
+	elif off < 0:
+		rel = tr("%d days ago") % -off
+	else:
+		rel = tr("In %d days") % off
+	var main := "%s, %d %s" % [tr(WEEKDAYS_LONG[Store.weekday_idx(key)]), int(key.substr(6, 2)), tr(UI.MONTHS_LONG[int(key.substr(4, 2)) - 1])]
+	var yr := key.substr(0, 4) if key.substr(0, 4) != Store.today_key().substr(0, 4) else ""
+	date_card.set_date(rel, main, yr)
 
 
 func _on_button_left_pressed() -> void:
@@ -59,6 +104,9 @@ func _refresh():
 
 
 func _on_date_card_pressed() -> void:
+	if _swiped:
+		_swiped = false
+		return
 	CalendarOverlay.open(Data.year_month_day, go_to_day)
 
 

@@ -56,11 +56,11 @@ static func is_weekend(key: String) -> bool:
 
 
 static func weekday_name(key: String) -> String:
-	return UI.WEEKDAYS[weekday_idx(key)]
+	return TranslationServer.translate(UI.WEEKDAYS[weekday_idx(key)])
 
 
 static func pretty_date(key: String, with_year := false) -> String:
-	var s := "%d %s" % [int(key.substr(6, 2)), UI.MONTHS[int(key.substr(4, 2)) - 1]]
+	var s := "%d %s" % [int(key.substr(6, 2)), TranslationServer.translate(UI.MONTHS[int(key.substr(4, 2)) - 1])]
 	if with_year:
 		s += " " + key.substr(0, 4)
 	return s

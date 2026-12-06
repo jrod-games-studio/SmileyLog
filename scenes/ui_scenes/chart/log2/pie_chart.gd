@@ -95,7 +95,12 @@ func _draw_legend(center: Vector2, base_radius: float) -> void:
 	if font == null or slices.is_empty():
 		return
 	var per_id := {}
+	var seen := {}
 	for sl in slices:
+		var key = str(sl.id) + "@" + str(sl.from)
+		if seen.has(key):
+			continue  # same activity twice in one span: count the time once
+		seen[key] = true
 		var mins: float = sl.duration
 		if not per_id.has(sl.id):
 			per_id[sl.id] = {"label": sl.label, "color": sl.color, "minutes": 0.0, "best": -1.0, "angle": 0.0}

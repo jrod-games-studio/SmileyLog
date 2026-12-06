@@ -85,262 +85,6 @@ var flag_value_changed = false
 var save_button_mod = null
 
 
-var symptoms_default_old = {
-	"energy":{
-		"label": "⚡Energy",
-		"min": 0,
-		"max": 10,
-		"positive": 1,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"mood":{
-		"label": "🙂Mood/Emotional Stability",
-		"min": 0,
-		"max": 10,
-		"positive": 1,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"battery":{
-		"label": "🔋Body Battery",
-		"min": 0,
-		"max": 10,
-		"positive": 1,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"brainfog":{
-		"label": "🌫️Brain Fog",
-		"min": 0,
-		"max": 10,
-		"positive": 0,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"social":{
-		"label": "👥Social Contact",
-		"min": 0,
-		"max": 10,
-		"positive": 2,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"stress_rela":{
-		"label": "💔Stress (Relationship)",
-		"min": 0,
-		"max": 10,
-		"positive": 0,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"stress_work":{
-		"label": "💼Stress (Work)",
-		"min": 0,
-		"max": 10,
-		"positive": 0,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"work_home":{
-		"label": "🏠Work (Home)",
-		"min": 0,
-		"max": 10,
-		"positive": 4,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"work_lab":{
-		"label": "🏢Work (Lab)",
-		"min": 0,
-		"max": 10,
-		"positive": 4,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"sleep_start":{
-		"label": "🛏️Sleep start",
-		"min": 0,
-		"max": 24,
-		"positive": 3,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"sleep_end":{
-		"label": "🛏️Sleep end",
-		"min": 0,
-		"max": 24,
-		"positive": 3,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"medication":{
-		"label": "💊Medications",
-		"min": 0,
-		"max": 10,
-		"positive": 2,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"drugs":{
-		"label": "🍷Drugs (incl. coffein, nic, alc)",
-		"min": 0,
-		"max": 10,
-		"positive": 2,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"sport":{
-		"label": "🚴Sport/Physical activity",
-		"min": 0,
-		"max": 10,
-		"positive": 2,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"sleep":{
-		"label": "😴Sleep Quality",
-		"min": 0,
-		"max": 10,
-		"positive": 1,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"pain":{
-		"label": "🤕Pain Level",
-		"min": 0,
-		"max": 10,
-		"positive": 0,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"stimulation":{
-		"label": "🤯Stimulation Overload",
-		"min": 0,
-		"max": 10,
-		"positive": 0,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"nutrition":{
-		"label": "🥗Nutrition Quality",
-		"min": 0,
-		"max": 10,
-		"positive": 1,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"health":{
-		"label": "🤒Feever",
-		"min": 0,
-		"max": 10,
-		"positive": 0,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"felt_harder":{
-		"label": "😓Today felt harder than normal",
-		"min": 0,
-		"max": 10,
-		"positive": 0,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"hyperfocus":{
-		"label": "🎯Time spent hyperfocused",
-		"min": 0,
-		"max": 24,
-		"positive": 2,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"selfcare":{
-		"label": "💆Selfcare/Hobby",
-		"min": 0,
-		"max": 10,
-		"positive": 1,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"custom1":{
-		"label": "❤️6",
-		"min": 0,
-		"max": 10,
-		"positive": 2,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"custom2":{
-		"label": "6self",
-		"min": 0,
-		"max": 10,
-		"positive": 2,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"custom3":{
-		"label": "🚬Cigaretts",
-		"min": 0,
-		"max": 10,
-		"positive": 2,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"custom4":{
-		"label": "☕Coffein",
-		"min": 0,
-		"max": 10,
-		"positive": 2,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"custom5":{
-		"label": "❤️Vani",
-		"min": 0,
-		"max": 10,
-		"positive": 4,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-	"overall":{
-		"label": "🌈Overall Day",
-		"min": 0,
-		"max": 10,
-		"positive": 1,
-		"value": 0,
-		"note": "",
-		"active": true
-		},
-}
-
-
 var symptoms_default = {
 	#"energy": {
 	#	"label" = "⚡Energy",
@@ -362,16 +106,16 @@ var symptoms_default = {
 var symptoms_dict = symptoms_default.duplicate_deep()
 
 
+## Starter trackers for a new install (names are translated on first start).
+## Existing users keep their own settings file; these are only used if none exists.
 var set1 = {
-	"0": {
-		"label" = "⚡Energy",
-		"idx" = 0,
-		"min" = 0, 
-		"max" = 10,
-		"positive" = 1,
-		"active" = true,
-	},
-	"_m":{"v": 2}
+	"0": {"label": "⚡Energy", "idx": 0, "min": 0, "max": 10, "positive": 1, "active": true},
+	"1": {"label": "🙂Mood", "idx": 1, "min": 0, "max": 10, "positive": 1, "active": true},
+	"2": {"label": "🤕Pain", "idx": 2, "min": 0, "max": 10, "positive": 0, "active": true},
+	"3": {"label": "🌫️Brain fog", "idx": 3, "min": 0, "max": 10, "positive": 0, "active": true},
+	"4": {"label": "😴Sleep quality", "idx": 4, "min": 0, "max": 10, "positive": 1, "active": true},
+	"5": {"label": "🌈Overall day", "idx": 5, "min": 0, "max": 10, "positive": 1, "active": true},
+	"_m": {"v": 2}
 }
 
 
@@ -382,16 +126,17 @@ var activity_default = {
 
 var activity_dict = activity_default.duplicate_deep()
 
+## Starter activities for a new install
 var set2 = {
-	"0": {
-		"label": "😴Sleeping",
-		"color": "00FF00",
-		},
-	"1": {
-		"label": "💨Breathwork",
-		"color": "0000FF",
-			}
-		}
+	"0": {"label": "😴Sleeping", "color": "6A8CAF"},
+	"1": {"label": "🛋️Resting", "color": "A3C4BC"},
+	"2": {"label": "💼Work", "color": "C98B6B"},
+	"3": {"label": "🍽️Eating", "color": "D9B26F"},
+	"4": {"label": "🚶Walk", "color": "8FB996"},
+	"5": {"label": "📱Screen time", "color": "8C9BB5"},
+	"6": {"label": "👥Social time", "color": "D98E9E"},
+	"7": {"label": "🚿Self-care", "color": "7FB3A6"},
+}
 
 
 
@@ -419,6 +164,8 @@ const THEME_ROLE_NAMES = {"bg": "Background", "surface_low": "Tracks & lines", "
 var menu_after_reload := 1  # tab to show after the UI was rebuilt (theme change, restore)
 var theme_preset := "original"
 var theme_custom := {}  # role -> hex, overrides on top of the preset
+## "auto" (language of the phone), "en", "de"
+var lang := "auto"
 ## "emoji" (phone emojis), "line" (assets/icons) or "color" (assets/icons_color)
 var icon_style := "color"
 
@@ -458,11 +205,12 @@ func load_theme_settings() -> void:
 		theme_preset = THEME_RENAMED.get(theme_preset, theme_preset)
 		theme_custom = d.get("custom", {})
 		icon_style = str(d.get("icons", "color"))
+		lang = str(d.get("lang", "auto"))
 	apply_palette(current_palette())
 
 
 func save_theme_settings() -> void:
-	save_to_file({"preset": theme_preset, "custom": theme_custom, "icons": icon_style}, folder_settings, "theme.json")
+	save_to_file({"preset": theme_preset, "custom": theme_custom, "icons": icon_style, "lang": lang}, folder_settings, "theme.json")
 
 
 func build_godot_theme() -> Theme:
@@ -528,6 +276,7 @@ func apply_godot_theme() -> void:
 
 func _ready() -> void:
 	load_theme_settings()
+	Lang.apply(lang)
 	apply_godot_theme()
 
 

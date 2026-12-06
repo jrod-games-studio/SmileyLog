@@ -67,9 +67,9 @@ func _build() -> void:
 	legend.alignment = BoxContainer.ALIGNMENT_CENTER
 	for item in [[0, "nothing"], [1, "partly"], [2, "complete"]]:
 		legend.add_child(StatusMark.new(item[0], 30))
-		legend.add_child(UI.dim_label(item[1] + "   ", 28))
+		legend.add_child(UI.dim_label(TranslationServer.translate(item[1]) + "   ", 28))
 	content.add_child(legend)
-	var legend2 := UI.dim_label("Left mark 🙂 daily features  ·  right mark 🕒 timeline", 28)
+	var legend2 := UI.dim_label("Left mark 🙂 daily check-in  ·  right mark 🕒 timeline", 28)
 	legend2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(legend2)
 
@@ -91,7 +91,7 @@ func _shift_month(d: int) -> void:
 
 
 func _fill() -> void:
-	title_label.text = "%s %d" % [UI.MONTHS_LONG[month - 1], year]
+	title_label.text = "%s %d" % [TranslationServer.translate(UI.MONTHS_LONG[month - 1]), year]
 	for c in grid.get_children():
 		c.queue_free()
 	var first_key := "%04d%02d01" % [year, month]

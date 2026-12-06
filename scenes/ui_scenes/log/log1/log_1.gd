@@ -84,6 +84,7 @@ func _init_list():
 			await get_tree().process_frame
 
 	symptom_node.add_child(UI.spacer(0, 200))
+	UI.add_hint(symptom_node, "log1", "👋 Welcome! Rate how you feel today by moving the sliders. Tap a number to type it, tap the note icon to add a note. Everything is saved automatically.", 0, Data.margin_side)
 	update_group_counts()
 	Data.node_main.loading_overlay.hide()
 	Data.node_log._disable_save_button()
@@ -125,8 +126,8 @@ func _make_group_header(sec: Dictionary) -> Control:
 	var h := UI.hbox(16)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.full_rect(h)
-	var arrow := UI.label("▾" if not sec.collapsed else "▸", 44, Data.color_area)
-	var name_l := UI.label(sec.name, 42, Data.color_font)
+	var arrow := UI.label("▾" if not sec.collapsed else "▸", 50, Data.color_area)
+	var name_l := UI.title(sec.name, 50, Data.color_font)
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var count := UI.dim_label("", 32)
 	for c in [arrow, name_l, count]:
@@ -270,6 +271,9 @@ func load_set1():
 		# if collection file does not exists, use defalt
 		Data.print("LOG1: collection does not exist:" + full_path_settings + " -> use current symptoms collection")
 		collection = Data.set1.duplicate_deep()
+		for k in collection:
+			if typeof(collection[k]) == TYPE_DICTIONARY and collection[k].has("label"):
+				collection[k].label = tr(collection[k].label)  # starter names in the phone's language
 		
 	Data.set1 = collection
 

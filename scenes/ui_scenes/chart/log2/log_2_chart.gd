@@ -44,6 +44,7 @@ func _rebuild() -> void:
 	popup = null
 	scroll.scroll_vertical = 0
 	var keys := Store.range_keys(Data.year_month_day, sel_range)
+	UI.add_hint(body, "chart2", "🕒 Your timeline: one day as a clock (D) or many days as rows (W, M, Y). The summary shows how often and how long each activity happened.")
 	if sel_range == "d":
 		var pie = preload("res://scenes/ui_scenes/chart/log2/pie_chart.tscn").instantiate()
 		pie.custom_minimum_size = Vector2(1000, 760)
@@ -139,11 +140,14 @@ static func compute_stats(keys: Array) -> Dictionary:
 	for k in keys:
 		var seen := {}
 		for s in Store.day_spans(k):
+			var in_span := {}
 			for id in s.ids:
 				if not out.has(id):
 					out[id] = {"count": 0, "minutes": 0, "days": 0}
-				out[id].count += 1
-				out[id].minutes += s.to - s.from
+				out[id].count += 1  # every entry counts (e.g. 2 cigarettes)
+				if not in_span.has(id):  # ...but the time span only once
+					in_span[id] = true
+					out[id].minutes += s.to - s.from
 				if not seen.has(id):
 					seen[id] = true
 					out[id].days += 1

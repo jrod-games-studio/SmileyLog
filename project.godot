@@ -36,7 +36,7 @@ window/handheld/orientation=1
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/Share/plugin.cfg", "res://addons/omnemoji/plugin.cfg")
+enabled=PackedStringArray("res://addons/Share/plugin.cfg", "res://addons/omnemoji/plugin.cfg", "res://addons/smileylog_strings/plugin.cfg")
 
 [gui]
 
@@ -45,6 +45,11 @@ theme/custom_font="res://addons/omnemoji/resources/OmnEmojiMerged.tres"
 [input_devices]
 
 pointing/emulate_touch_from_mouse=true
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://translations/strings.en.translation", "res://translations/strings.de.translation")
+locale/fallback="en"
 
 [rendering]
 

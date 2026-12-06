@@ -15,15 +15,16 @@ func _ready() -> void:
 	add_child(m)
 	UI.full_rect(m)
 	var top := UI.hbox(16)
-	var add_f := UI.button("+  Feature", "accent", 38)
+	var add_f := UI.button("+  New tracker", "accent", 36)
 	add_f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_f.pressed.connect(func(): FeatureEditor.open("", func(_id): _refresh_all()))
-	var add_g := UI.button("+  Group", "field", 38)
+	var add_g := UI.button("+  New group", "field", 36)
 	add_g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_g.pressed.connect(func(): _edit_group(""))
 	top.add_child(add_f)
 	top.add_child(add_g)
 	root.add_child(top)
+	UI.add_hint(root, "mod1", "⚙️ Here you choose what you rate in your daily check-in, e.g. Energy, Pain or Sleep. Each tracker gets an emoji and a range. Groups keep long lists tidy.")
 	var hint := UI.dim_label("Tap to edit  ·  hold and drag to reorder or move into a group", 28)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -191,7 +192,7 @@ func _edit_group(gid: String) -> void:
 		var del := UI.button("Delete group", "danger", 34)
 		del.pressed.connect(func():
 			UI.close_modal(v)
-			UI.confirm("Delete group?", "The features stay, they are just no longer in this group.", "Delete", func(): _delete_group(gid), true))
+			UI.confirm("Delete group?", "The trackers stay, they are just no longer in this group.", "Delete", func(): _delete_group(gid), true))
 		v.add_child(del)
 	var save := UI.button("Save", "accent")
 	save.pressed.connect(func():

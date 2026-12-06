@@ -53,11 +53,24 @@ func _set_style():
 		var lbl: Label = pair[0].get_node("Label")
 		if UI.icon_texture(pair[1]) != null:
 			lbl.text = ""
-			var ic := UI.icon(pair[1], "", 76)
-			ic.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-			ic.position -= Vector2(38, 38)
+			var ic := UI.icon(pair[1], "", 68)
 			pair[0].add_child(ic)
+			ic.set_anchors_preset(Control.PRESET_CENTER)
+			ic.offset_left = -34
+			ic.offset_right = 34
+			ic.offset_top = -52
+			ic.offset_bottom = 16
 			pair[0].set_meta("icon", ic)
+		# text label under the icon (standard Android navigation bar)
+		var cap := UI.label(NAV_NAMES[pair[1]], 26, Data.color_font_dim, HORIZONTAL_ALIGNMENT_CENTER)
+		cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pair[0].add_child(cap)
+		cap.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		cap.offset_left = -90
+		cap.offset_right = 90
+		cap.offset_top = -50
+		cap.offset_bottom = -12
+		pair[0].set_meta("caption", cap)
 	space_l.custom_minimum_size = Vector2(Data.margin_side,0)
 	space_r.custom_minimum_size = Vector2(Data.margin_side,0)
 
@@ -114,7 +127,13 @@ func _activate_scene(scene_name):
 		
 		
 
+const NAV_NAMES := {"nav_log": "Log", "nav_chart": "Insights", "nav_settings": "Setup", "nav_data": "Data"}
+
+
 func _tint_nav(active: String) -> void:
+	for pair in [[button_log, "Log"], [button_chart, "Chart"], [button_mod, "Mod"], [button_export, "Export"]]:
+		if pair[0].has_meta("caption"):
+			pair[0].get_meta("caption").add_theme_color_override("font_color", Data.color_area if pair[1] == active else Data.color_font_dim)
 	for pair in [[button_log, "Log", "nav_log"], [button_chart, "Chart", "nav_chart"], [button_mod, "Mod", "nav_settings"], [button_export, "Export", "nav_data"]]:
 		if pair[0].has_meta("icon"):
 			var on: bool = pair[1] == active

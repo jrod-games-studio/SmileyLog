@@ -35,6 +35,27 @@ static func label(text: String, font_size := 36, color = null, align := HORIZONT
 	return l
 
 
+## Slightly bold version of the default font (for titles)
+static var _bold: FontVariation = null
+
+
+static func bold_font() -> Font:
+	if _bold == null:
+		_bold = FontVariation.new()
+		_bold.base_font = ThemeDB.fallback_font if Data.get_tree().root.theme == null or Data.get_tree().root.theme.default_font == null else Data.get_tree().root.theme.default_font
+		var pf = ProjectSettings.get_setting("gui/theme/custom_font", "")
+		if pf != "" and ResourceLoader.exists(pf):
+			_bold.base_font = load(pf)
+		_bold.variation_embolden = 0.7
+	return _bold
+
+
+## Title label. (The bold font variation is only used for plain text such as
+## the date: with emojis it breaks the glyph spacing.)
+static func title(text: String, font_size := 46, color = null) -> Label:
+	return label(text, font_size, color)
+
+
 static func dim_label(text: String, font_size := 30) -> Label:
 	return label(text, font_size, Data.color_font_dim)
 
@@ -78,6 +99,9 @@ static func style_button(b: BaseButton, kind := "field", radius := RADIUS) -> vo
 		"chip_on":
 			bg = Data.color_area
 			fg = Data.color_button_font
+		"chip_soft":  # selected, but calm: dark second accent
+			bg = Data.color_area2.darkened(0.55) if Data.is_dark_theme else Data.color_area2.lightened(0.6)
+			fg = Data.color_area2 if Data.is_dark_theme else Data.color_area2.darkened(0.35)
 		"danger":
 			bg = Color(Data.color_bad, 0.18)
 			fg = Data.color_bad
@@ -146,16 +170,17 @@ static func full_rect(c: Control) -> Control:
 
 
 ## Segmented control (e.g. D | W | M | Y | All). Returns HBox; calls cb(key) on change.
-static func segmented(options: Array, selected: String, cb: Callable, font_size := 34) -> HBoxContainer:
+static func segmented(options: Array, selected: String, cb: Callable, font_size := 34, subtle := false) -> HBoxContainer:
 	var h := hbox(10)
+	var on := "chip_soft" if subtle else "chip_on"
 	for opt in options:
 		var key: String = opt[0]
-		var b := button(opt[1], "chip_on" if key == selected else "chip", font_size, Vector2(0, 90))
+		var b := button(opt[1], on if key == selected else "chip", font_size, Vector2(0, 76 if subtle else 90))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.set_meta("key", key)
 		b.pressed.connect(func():
 			for other in h.get_children():
-				style_button(other, "chip_on" if other.get_meta("key") == key else "chip")
+				style_button(other, on if other.get_meta("key") == key else "chip")
 			cb.call(key))
 		h.add_child(b)
 	return h
@@ -281,7 +306,7 @@ static func close_modal(node: Node) -> void:
 ## Simple confirm dialog
 static func confirm(title: String, text: String, ok_text: String, on_ok: Callable, danger := false) -> void:
 	var v := open_modal(title)
-	var l := label(text, 34)
+	var l := label(TranslationServer.translate(text), 34)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_color_override("font_color", Data.color_font_dim)
 	v.add_child(l)
@@ -457,6 +482,46 @@ static func icon_row(name: String, fallback: String, text: String, size := 56, f
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(l)
 	return h
+
+
+## --- One-time hint cards -------------------------------------------------
+## A small card with a short explanation and a "Got it" button. Once dismissed
+## it never appears again (stored in settings/hints.json).
+static func hint_card(id: String, text: String) -> Control:
+	var seen := Store.read_settings("hints.json")
+	if seen.get(id, false):
+		return null
+	var p := panel(Color(Data.color_area, 0.14), 32, 26)
+	var sb: StyleBoxFlat = p.get_theme_stylebox("panel")
+	sb.border_color = Color(Data.color_area, 0.45)
+	sb.set_border_width_all(2)
+	var v := vbox(14)
+	var l := label(TranslationServer.translate(text), 32)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(l)
+	var ok := button("Got it", "chip_on", 30, Vector2(200, 76))
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_END
+	ok.pressed.connect(func():
+		var s := Store.read_settings("hints.json")
+		s[id] = true
+		Data.save_to_file(s, Data.folder_settings, "hints.json")
+		var tw := p.create_tween()
+		tw.tween_property(p, "modulate", Color(1, 1, 1, 0), 0.2)
+		tw.tween_callback(p.queue_free))
+	v.add_child(ok)
+	p.add_child(v)
+	return p
+
+
+## Adds a hint card wrapped in side margins to parent (at index), if not dismissed
+static func add_hint(parent: Node, id: String, text: String, index := -1, side := 0) -> void:
+	var h := hint_card(id, text)
+	if h == null:
+		return
+	var m := margin(h, side, 10, side, 10)
+	parent.add_child(m)
+	if index >= 0:
+		parent.move_child(m, index)
 
 
 ## True if the event is a "tap released" (mouse or touch)

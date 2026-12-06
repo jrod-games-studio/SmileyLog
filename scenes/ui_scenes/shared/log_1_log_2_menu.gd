@@ -28,6 +28,15 @@ func _set_style():
 	UI.set_button_icon(button_log2, "mode_time", "🕒", 64, Data.color_font_dim)
 	_style_tab(button_log1)
 	_style_tab(button_log2)
+	# names next to the icons
+	for pair in [[button_log1, "Daily check-in"], [button_log2, "Timeline"]]:
+		pair[0].text = tr(pair[1])
+		pair[0].add_theme_font_size_override("font_size", 32)
+		pair[0].icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		pair[0].alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pair[0].add_theme_constant_override("h_separation", 14)
+		pair[0].add_theme_color_override("font_color", Data.color_font_dim)
+		pair[0].add_theme_color_override("font_hover_color", Data.color_font_dim)
 
 
 ## Like the main menu buttons: outline only, the selected tab gets the second

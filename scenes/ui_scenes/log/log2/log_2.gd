@@ -61,8 +61,8 @@ func _init_list():
 	pad.custom_minimum_size.y = 50
 	pad.set_meta("is_padding", true)
 	pad.set_meta("is_padding_scroll", false)
-	list_node.add_child(pad)	
-	print("added_spacer")
+	list_node.add_child(pad)
+	UI.add_hint(list_node, "log2", "🕒 Log what you did and when. Each card is one time span: set start and end with the wheels, tap the pencil to pick activities (e.g. rest, work, a walk).", -1, Data.margin_side)
 	
 	# start async build
 	_build_items_async()
@@ -263,8 +263,11 @@ func load_set2():
 		return 
 		#collection = Data.set2.duplicate_deep()
 	else:
-		# dont do anything, should be fine
-		Data.print("LOG2: ERROR LOADING collection: not exists:" + full_path_settings + " -> return")
+		# first start: use the starter activities, named in the phone's language
+		Data.print("LOG2: collection does not exist yet: " + full_path_settings + " -> starter activities")
+		for k in Data.set2:
+			if typeof(Data.set2[k]) == TYPE_DICTIONARY and Data.set2[k].has("label"):
+				Data.set2[k].label = tr(Data.set2[k].label)
 		return
 		# if collection file does not exists, use current dict
 		#Data.print("LOG2 not exists:" + full_path_settings + " -> use current activity_dict")
