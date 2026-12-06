@@ -19,3 +19,8 @@ covered by this license. Modified versions must use a different name and icon.
 | Noto Color Emoji font | SIL Open Font License 1.1 | `addons/omnemoji/third_party/noto-emoji/` |
 | Noto Sans font | SIL Open Font License 1.1 | `addons/omnemoji/third_party/noto-sans/` |
 | Share (Android plugin, own code) | GPL-3.0-or-later | `addons/Share/` |
+
+The full license texts of all components above, including the third-party parts
+of the Godot Engine, are shown inside the app under
+**Data → About → Open-source licenses**. To update the bundled texts after
+changing a license file, run `python3 _dev/gen_licenses.py`.
