@@ -38,7 +38,14 @@ func _init_list():
 	
 	if is_building:
 		return
+	# Same trackers as last time (only the day changed)? Then just fill in the new values.
+	var sig := _structure_signature()
+	if sig == _built_signature and _refill_values():
+		update_group_counts()
+		Data.node_log._disable_save_button()
+		return
 	is_building = true
+	_built_signature = sig
 	
 	# remove all children (=symptoms and group headers)
 	for child in symptom_node.get_children():
@@ -65,6 +72,7 @@ func _init_list():
 
 	var num_items = max(1, ids.size())
 	var i = 0
+	var t_slice := Time.get_ticks_usec()
 	for sec in sections:
 		if sec.id != "":
 			if sec.ids.is_empty():
@@ -77,11 +85,12 @@ func _init_list():
 				new_symptom.set_meta("group", sec.id)
 				new_symptom.visible = not sec.collapsed
 			i += 1
-			# update loading bar
-			Data.node_main.loading_overlay.show()
-			Data.node_main.loading_overlay.set_value(float(i) / num_items)
-			# yield one frame so UI updates
-			await get_tree().process_frame
+			# build for ~12 ms, then let a frame pass (keeps the loading smiley moving)
+			if Time.get_ticks_usec() - t_slice > 12000:
+				Data.node_main.loading_overlay.show()
+				Data.node_main.loading_overlay.set_value(float(i) / num_items)
+				await get_tree().process_frame
+				t_slice = Time.get_ticks_usec()
 
 	symptom_node.add_child(UI.spacer(0, 200))
 	UI.add_hint(symptom_node, "log1", "👋 Welcome! Rate how you feel today by moving the sliders. Tap a number to type it, tap the note icon to add a note. Everything is saved automatically.", 0, Data.margin_side)
@@ -93,6 +102,40 @@ func _init_list():
 
 
 var group_headers = {}  # group id -> {"button": Button, "count": Label, "arrow": Label, "ids": Array}
+var _built_signature := ""  # trackers + groups the list was built for
+
+
+## Everything that changes how the list looks (not the values of a day)
+func _structure_signature() -> String:
+	var parts := []
+	for s in Store.set1_ids_sorted(Data.set1, true):
+		var f: Dictionary = Data.set1[s]
+		parts.append([s, f.label, f.min, f.max, f.positive, str(f.get("group", ""))])
+	return JSON.stringify([parts, Store.load_groups().log1, Data.lang])
+
+
+## Puts the values of the current day into the existing tracker cards.
+## Returns false if the list doesn't match (then it is rebuilt).
+func _refill_values() -> bool:
+	var cards := []
+	for c in symptom_node.get_children():
+		if c.has_method("set_symptom") and not c.is_queued_for_deletion():
+			cards.append(c)
+	if cards.is_empty():
+		return false
+	for c in cards:
+		var s = c.id
+		if not Data.set1.has(s):
+			return false
+		var notes = ""
+		var value = null
+		if Data.symptoms_dict.has(s):
+			if not Data.symptoms_dict[s].has("n"):
+				Data.symptoms_dict[s]["n"] = ""
+			notes = Data.symptoms_dict[s].n
+			value = Data.symptoms_dict[s].v
+		c.set_symptom(s, Data.set1[s].label, Data.set1[s].min, Data.set1[s].max, Data.set1[s].positive, value, notes, notes != "")
+	return true
 
 
 func _add_symptom(s):

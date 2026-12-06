@@ -49,66 +49,82 @@ func _init_list():
 	if is_building:
 		return
 	is_building = true
-
-	# remove all children (=symptoms)
-	for child in list_node.get_children():
-		print("removed child")
-		child.queue_free()
-	await get_tree().process_frame  # allow frees to process
-		
-	# add a spacer
-	var pad = Control.new()
-	pad.custom_minimum_size.y = 50
-	pad.set_meta("is_padding", true)
-	pad.set_meta("is_padding_scroll", false)
-	list_node.add_child(pad)
-	UI.add_hint(list_node, "log2", "🕒 Log what you did and when. Each card is one time span: set start and end with the wheels, tap the pencil to pick activities (e.g. sleep, work, a walk).", -1, Data.margin_side)
-	
-	# start async build
-	_build_items_async()
-	
-	
+	var cards := _cards()
+	if cards.is_empty():
+		# first build: remove everything and add the top spacer and hint
+		for child in list_node.get_children():
+			child.queue_free()
+		await get_tree().process_frame  # allow frees to process
+		var pad = Control.new()
+		pad.custom_minimum_size.y = 50
+		pad.set_meta("is_padding", true)
+		pad.set_meta("is_padding_scroll", false)
+		list_node.add_child(pad)
+		UI.add_hint(list_node, "log2", "🕒 Log what you did and when. Each card is one time span: set start and end with the wheels, tap the pencil to pick activities (e.g. sleep, work, a walk).", -1, Data.margin_side)
+	_build_items_async(cards)
 
 
-func _build_items_async() -> void:
+## The time span cards currently in the list (in order)
+func _cards() -> Array:
+	var out := []
+	for c in list_node.get_children():
+		if c.has_method("reuse") and not c.is_queued_for_deletion():
+			out.append(c)
+	return out
+
+
+## Fills the list for the current day. Existing cards are reused (much faster than
+## creating new ones); missing cards are created in slices of ~12 ms per frame.
+func _build_items_async(cards: Array = []) -> void:
 	var keys = Data.activity_dict.keys()
 	var total = keys.size()
-	
-	for i in range(total):
+	# reuse existing cards, remove the ones that are not needed
+	for i in cards.size():
+		if i < total:
+			var t = _split_time(keys[i])
+			cards[i].reuse(t[0], t[1], t[2], t[3], Data.activity_dict[keys[i]])
+		else:
+			list_node.remove_child(cards[i])
+			cards[i].queue_free()
+	var t_slice := Time.get_ticks_usec()
+	for i in range(cards.size(), total):
 		_add_item(keys[i])
-		
-		Data.node_main.loading_overlay.show()
-		Data.node_main.loading_overlay.set_value(float(i + 1) / total)
-		# 🔥 Yield AFTER tree is stable
-		await get_tree().process_frame
-		
+		if Time.get_ticks_usec() - t_slice > 12000:
+			Data.node_main.loading_overlay.show()
+			Data.node_main.loading_overlay.set_value(float(i + 1) / total)
+			await get_tree().process_frame
+			t_slice = Time.get_ticks_usec()
 	Data.node_main.loading_overlay.hide()
 	_add_scroll_spacer()
-	
 	list_node.queue_sort()
 	is_building = false
+
+
+func _split_time(hhmm_hhmm: String) -> Array:
+	return [hhmm_hhmm.substr(0, 2), hhmm_hhmm.substr(2, 2), hhmm_hhmm.substr(5, 2), hhmm_hhmm.substr(7, 2)]
+
 
 func _add_item(a):
 	var new_item = ITEM.instantiate()
 	new_item.set_meta("is_padding_scroll", false)
 	new_item.set_meta("is_padding", false)
+	# keep the bottom spacer last
+	var spacer = null
+	for c in list_node.get_children():
+		if c.get_meta("is_padding_scroll", false) and not c.is_queued_for_deletion():
+			spacer = c
 	list_node.add_child(new_item)
-
-	var hhmm_hhmm = a
-	var from_hh = hhmm_hhmm[0] + hhmm_hhmm[1]
-	var from_mm = hhmm_hhmm[2] + hhmm_hhmm[3]
-	var to_hh = hhmm_hhmm[5] + hhmm_hhmm[6]
-	var to_mm = hhmm_hhmm[7] + hhmm_hhmm[8]
-
-	new_item.set_times(from_hh, from_mm, to_hh, to_mm)
+	if spacer != null:
+		list_node.move_child(new_item, spacer.get_index())
+	var t = _split_time(a)
+	new_item.set_times(t[0], t[1], t[2], t[3])
 	new_item.add_sel_activities(Data.activity_dict[a])
-	
-	print("added_item: " + a)
 
 func _add_scroll_spacer():
 	# if spacer already there, remove it (because maybe new item is after it)
 	for child in list_node.get_children():
-		if child.get_meta("is_padding_scroll"):
+		if child.get_meta("is_padding_scroll", false):
+			list_node.remove_child(child)
 			child.queue_free()
 	
 	# add a spacer to scroll items up (by channging minimum size)
@@ -231,7 +247,7 @@ func save_data():
 
 	for child in list_node.get_children():
 		
-		if child.get_meta("is_padding") or child.get_meta("is_padding_scroll"):
+		if child.get_meta("is_padding", false) or child.get_meta("is_padding_scroll", false) or not child.has_method("reuse") or child.is_queued_for_deletion():
 			continue
 			
 		# Important, otherwise old times
