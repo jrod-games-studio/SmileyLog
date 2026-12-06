@@ -51,64 +51,49 @@ func init(value_start_new=0, value_end_new=23, value_step_new=1):
 	value_start = value_start_new
 	value_end = value_end_new
 	value_step = value_step_new
-	
-	for i in range(value_start, value_end+1):	
-		
-		# add padding
-		if i == value_start:
-			var pad = Control.new()
-			pad.custom_minimum_size.y = int(custom_minimum_y)
-			pad.set_meta("is_padding", true)
-			item_node.add_child(pad)
-		
-		# add label
-		var lbl = Label.new()
-		lbl.text = "%02d" % i
-		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		lbl.custom_minimum_size.y = custom_minimum_y
-		lbl.add_theme_font_size_override("font_size", 60)
-		lbl.set_meta("is_padding", false)
-		item_node.add_child(lbl)
-		
-		# add padding
-		if i == value_end:
-			var pad = Control.new()
-			pad.custom_minimum_size.y = int(custom_minimum_y)
-			pad.set_meta("is_padding", true)
-			item_node.add_child(pad)
+	# One control draws all numbers (much faster than one Label per number).
+	# Slots: 0 = empty padding, 1...n = numbers, n+1 = empty padding.
+	for c in item_node.get_children():
+		c.queue_free()
+	strip = WheelStrip.new()
+	strip.texts = []
+	for i in range(value_start, value_end + 1, value_step):
+		strip.texts.append("%02d" % i)
+	strip.item_h = custom_minimum_y
+	strip.custom_minimum_size.y = _count() * custom_minimum_y
+	strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	item_node.add_child(strip)
+	item_node.custom_minimum_size.y = _count() * custom_minimum_y
 
 
+var strip: WheelStrip = null
 
-	var needed_h = item_node.get_child_count() * custom_minimum_y
-	item_node.custom_minimum_size.y = needed_h
+
+## number of slots including the two paddings
+func _count() -> int:
+	return 0 if strip == null else strip.texts.size() + 2
+
 
 func set_value(value_new: String):
 	self.value = value_new
 	
 	# IMPORTANT, WAIT UNTIL READY, OTHERWISE SIZE.Y WILL BE ZERO
-	while item_node.size.y <= 0 or scroll.size.y <= 0:
+	while strip == null or strip.size.y <= 0 or scroll.size.y <= 0:
 		await get_tree().process_frame
 		
 	var item_h = _get_item_height(item_node) 
 	var viewport_h = scroll.size.y
 
 	# scroll to value
-	for idx in range(item_node.get_child_count()):
-		var child = item_node.get_child(idx)
-		
-		# scip padding elements at beginning and end
-		if child.get_meta("is_padding"):
-			continue
-			
-		if child.text == value_new:
-			var idx_new = idx
-			scroll.set_block_signals(true)
-			var pos = idx_new * item_h - viewport_h * 0.5 + item_h * 0.5 #+ int(self.custom_minimum_y*0.2)
-			scroll.call_deferred("set", "scroll_vertical", pos)
-			scroll.set_block_signals(false)
-			_update_highlight(idx_new)
-	
+	var k: int = strip.texts.find(value_new) if strip != null else -1
+	if k >= 0:
+		var idx_new = k + 1
+		scroll.set_block_signals(true)
+		var pos = idx_new * item_h - viewport_h * 0.5 + item_h * 0.5
+		scroll.call_deferred("set", "scroll_vertical", pos)
+		scroll.set_block_signals(false)
+		_update_highlight(idx_new)
+
 func _snap_scroll() -> int:
 	var item_h = _get_item_height(item_node) 
 	var viewport_h = scroll.size.y
@@ -127,31 +112,23 @@ func _get_current_idx():
 
 	var idx = int(round((center_y / item_h)))
 	
-	# prevent wheel to go beyond number 59
-	if idx > value_end+1:
-		idx = value_end+1
+	# prevent the wheel from going beyond the last number
+	idx = clamp(idx, 1, _count() - 2)
 	return idx
 	
+## Marks the number in slot selected_idx as chosen (drawn bigger and brighter)
 func _update_highlight(selected_idx: int):
-	for i in item_node.get_child_count():
-		var lbl = item_node.get_child(i)
-		
-		if lbl.get_meta("is_padding"):
-			continue
-		
-		if i == selected_idx:
-			lbl.modulate = Color(1,1,1,1)
-			lbl.add_theme_font_size_override("font_size", 70)
-			value = lbl.text
-		else:
-			lbl.modulate = Color(1,1,1,0.25)
-			lbl.add_theme_font_size_override("font_size", 60)
+	if strip == null or selected_idx < 1 or selected_idx > strip.texts.size():
+		return
+	value = strip.texts[selected_idx - 1]
+	if strip.selected != selected_idx:
+		strip.selected = selected_idx
+		strip.queue_redraw()
 
-func _get_item_height(vbox: VBoxContainer) -> float:
-	if vbox.get_child_count() == 0:
+func _get_item_height(_vbox: VBoxContainer) -> float:
+	if _count() == 0 or strip.size.y <= 0:
 		return 0.0
-	var item_h = vbox.size.y / vbox.get_child_count()
-	return item_h
+	return strip.size.y / _count()
 
 func _on_scroll_container_scroll_ended() -> void:
 	is_scrolling = false

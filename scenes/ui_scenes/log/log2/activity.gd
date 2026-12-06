@@ -37,8 +37,7 @@ func _ready() -> void:
 		ic.offset_bottom = 22
 	_set_style()
 	_set_style_buttons()
-	_add_all_activities()
-	_edit_activate(false)
+	_edit_activate(false)  # the activity picker is built on first use (see _edit_activate)
 
 
 func _set_style():
@@ -124,21 +123,38 @@ func set_times(from_hour_new="00", from_minute_new="00", to_hour_new="00", to_mi
 	time_end.set_mm(to_minute_new)
 
 
+## Reuse this card for another day: new times and activities, edit mode closed
+func reuse(from_hh: String, from_mm: String, to_hh: String, to_mm: String, a_ids: Array) -> void:
+	if button_edit.button_pressed:
+		button_edit.set_pressed_no_signal(false)
+		_edit_activate(false)
+	for c in sel_activities.get_children():
+		sel_activities.remove_child(c)
+		c.queue_free()
+	set_times(from_hh, from_mm, to_hh, to_mm)
+	add_sel_activities(a_ids)
+
+
 func add_sel_activities(a_ids: Array):
 	for a_id in a_ids:
 		if not Data.set2.has(str(a_id)):
 			continue  # unknown id (e.g. file from another device): skip instead of crashing
-		var a_new = load("res://scenes/ui_scenes/log/log2/activity_item.tscn").instantiate()
+		var a_new = ITEM_SCENE.instantiate()
 		var label = Data.set2[str(a_id)].label
 		var color = Color(Data.set2[str(a_id)].color)
 		sel_activities.add_child(a_new)
 		a_new.set_style(str(a_id), color, label)
 
 
+var _picker_built := false
+const ITEM_SCENE := preload("res://scenes/ui_scenes/log/log2/activity_item.tscn")
+
+
 func _add_all_activities():
+	_picker_built = true
 	
 	# add one that can be edited:
-	var a_edit = load("res://scenes/ui_scenes/log/log2/activity_item.tscn").instantiate()
+	var a_edit = ITEM_SCENE.instantiate()
 	all_activities.add_child(a_edit)
 	a_edit.set_as_new()
 
@@ -175,7 +191,7 @@ func _add_all_activities():
 			h.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 			all_activities.add_child(h)
 		for ac in sec[1]:
-			var a_new = load("res://scenes/ui_scenes/log/log2/activity_item.tscn").instantiate()
+			var a_new = ITEM_SCENE.instantiate()
 			var label = Data.set2[str(ac)].label
 			var color = Color(Data.set2[str(ac)].color)
 			all_activities.add_child(a_new)
@@ -191,6 +207,8 @@ func _edit_activate(flag):
 	time_end.edit_activate(flag)
 	if flag:
 		Data.node_log.log2.node_activity = self # Save reference of this (current) activity
+		if not _picker_built:
+			_add_all_activities()  # built only when needed: most cards are never edited
 		all_activities_parent.show()
 		button_delete.show()
 		button_add.hide()
