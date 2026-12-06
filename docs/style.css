@@ -103,3 +103,8 @@ footer a:first-child { margin-left: 0; }
   .cards, .donate { grid-template-columns: 1fr; }
   nav.top a { margin-left: 14px; }
 }
+
+@media (max-width: 480px) {
+  nav.top a { margin-left: 10px; font-size: 0.85rem; }
+  nav.top a[href$="#features"], nav.top a[href$="#privacy"] { display: none; }
+}
