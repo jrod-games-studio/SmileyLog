@@ -139,12 +139,12 @@ var set2 = {
 # Roles: bg (app background), surface_low (tracks, separators), surface (cards),
 # field (raised chips/inputs), accent, text, on_accent (text on accent buttons)
 const THEME_PRESETS = {
-	"original": {"name": "Original", "bg": "141F23", "surface_low": "202E34", "surface": "27353A", "field": "37454E", "accent": "00CD9D", "accent2": "FFB547", "text": "F2F7FB", "on_accent": "F2F7FB"},
+	"original": {"name": "Original", "bg": "141F23", "surface_low": "202E34", "surface": "27353A", "field": "37454E", "accent": "00CD9D", "accent2": "FFB547", "text": "F2F7FB", "on_accent": "06231C"},
 	"midnight": {"name": "Midnight", "bg": "11151C", "surface_low": "181E27", "surface": "1E2530", "field": "2B3442", "accent": "7AA2F7", "accent2": "C3A6FF", "text": "E6EAF2", "on_accent": "0E1320"},
 	"oled": {"name": "OLED Black", "bg": "000000", "surface_low": "0D0D0D", "surface": "151515", "field": "242424", "accent": "4FD1C5", "accent2": "F6C177", "text": "EDEDED", "on_accent": "001312"},
-	"graphite_rose": {"name": "Graphite Rose", "bg": "1D1D1D", "surface_low": "262626", "surface": "2E2E2E", "field": "3D3D3D", "accent": "D56199", "accent2": "E95420", "text": "F6F6F6", "on_accent": "FFFFFF"},
+	"graphite_rose": {"name": "Graphite Rose", "bg": "1D1D1D", "surface_low": "262626", "surface": "2E2E2E", "field": "3D3D3D", "accent": "D56199", "accent2": "E95420", "text": "F6F6F6", "on_accent": "1D1D1D"},
 	"sunset_dark": {"name": "Sunset Dusk", "bg": "1B1328", "surface_low": "241A35", "surface": "2D2042", "field": "3E2D57", "accent": "FF8A5C", "accent2": "F25F9A", "text": "FBEFF0", "on_accent": "2A1220"},
-	"sunset_light": {"name": "Sunset Glow", "bg": "FFF4EC", "surface_low": "F8E2D6", "surface": "FFFFFF", "field": "F5D7CB", "accent": "E0567E", "accent2": "F28C38", "text": "3B2340", "on_accent": "FFFFFF"},
+	"sunset_light": {"name": "Sunset Glow", "bg": "FFF4EC", "surface_low": "F8E2D6", "surface": "FFFFFF", "field": "F5D7CB", "accent": "E0567E", "accent2": "F28C38", "text": "3B2340", "on_accent": "2A1220"},
 	"paper": {"name": "Paper", "bg": "F5F1EA", "surface_low": "E8E1D6", "surface": "FFFDF9", "field": "DDD5C8", "accent": "5B8C7B", "accent2": "D9915A", "text": "2F2A24", "on_accent": "FFFFFF"},
 	"lavender": {"name": "Lavender", "bg": "F3F1F8", "surface_low": "E5E1EF", "surface": "FFFFFF", "field": "D9D3E8", "accent": "8A6FCF", "accent2": "E07BA8", "text": "2A2638", "on_accent": "FFFFFF"},
 }
@@ -207,10 +207,37 @@ func save_theme_settings() -> void:
 	save_to_file({"preset": theme_preset, "custom": theme_custom, "icons": icon_style, "lang": lang, "labels": show_labels}, folder_settings, "theme.json")
 
 
+const APP_FONT := "res://assets/fonts/Roboto.ttf"
+const EMOJI_CHAIN := "res://addons/omnemoji/resources/OmnEmojiMerged.tres"
+var _fonts := {}  # weight -> FontVariation
+
+
+## The app font: Roboto (the Android font) in the given weight (400 regular, 500 medium,
+## 700 bold). Characters Roboto doesn't have (arrows, symbols) come from Noto Sans and
+## emojis from Noto Color Emoji, through the existing OmnEmoji font chain.
+func app_font(weight := 400) -> Font:
+	if _fonts.has(weight):
+		return _fonts[weight]
+	var base: FontFile = load(APP_FONT)
+	if base.fallbacks.is_empty():
+		var chain = load(EMOJI_CHAIN)
+		if chain is FontVariation and chain.base_font != null:
+			base.fallbacks = [chain.base_font]
+		elif chain is Font:
+			base.fallbacks = [chain]
+	var fv := FontVariation.new()
+	fv.base_font = base
+	var ts := TextServerManager.get_primary_interface()
+	fv.variation_opentype = {ts.name_to_tag("wght"): weight}
+	_fonts[weight] = fv
+	return fv
+
+
 func build_godot_theme() -> Theme:
 	# A global Theme so that every control without explicit overrides
 	# (popups, line edits, option buttons, ...) follows the palette.
 	var t := Theme.new()
+	t.default_font = app_font(400)
 	t.default_font_size = 36
 	var r := 28
 	var fld := UI.box(color_field, r)

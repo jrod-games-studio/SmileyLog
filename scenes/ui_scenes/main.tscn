@@ -114,7 +114,7 @@ anchor_bottom = 1.0
 offset_bottom = 8.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 32
 
 [node name="Top" type="Control" parent="MarginContainer/VBoxContainer" unique_id=322683082]
 custom_minimum_size = Vector2(0, 280)
@@ -293,7 +293,7 @@ grow_vertical = 2
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.46666667)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 32
 text = "✓ Saved"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -197,7 +197,7 @@ func _edit_activity(id: String) -> void:
 	sym.placeholder_text = "🚬"
 	sym.custom_minimum_size = Vector2(150, 110)
 	sym.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sym.add_theme_font_size_override("font_size", 52)
+	sym.add_theme_font_size_override("font_size", 48)
 	sym.max_length = 16
 	sym.emoji_menu_enabled = true
 	sym.select_all_on_focus = true

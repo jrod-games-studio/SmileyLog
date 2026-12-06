@@ -65,7 +65,7 @@ func _build() -> void:
 	symbol_edit.placeholder_text = "🙂"
 	symbol_edit.custom_minimum_size = Vector2(150, 110)
 	symbol_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	symbol_edit.add_theme_font_size_override("font_size", 52)
+	symbol_edit.add_theme_font_size_override("font_size", 48)
 	symbol_edit.max_length = 16  # emojis with skin tones / ZWJ sequences use several code points
 	symbol_edit.emoji_menu_enabled = true
 	symbol_edit.select_all_on_focus = true

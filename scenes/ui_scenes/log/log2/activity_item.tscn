@@ -43,7 +43,7 @@ size_flags_horizontal = 2
 custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 mouse_filter = 1
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 42
 
 [node name="LineEdit" type="LineEdit" parent="MarginContainer/HBoxContainer/Button"]
 visible = false
@@ -53,7 +53,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 42
 text = "New"
 expand_to_text_length = true
 caret_blink = true

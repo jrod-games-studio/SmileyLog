@@ -18,6 +18,7 @@ covered by this license. Modified versions must use a different name and icon.
 | OmnEmoji (Godot plugin) | MIT | `addons/omnemoji/LICENSE` |
 | Noto Color Emoji font | SIL Open Font License 1.1 | `addons/omnemoji/third_party/noto-emoji/` |
 | Noto Sans font | SIL Open Font License 1.1 | `addons/omnemoji/third_party/noto-sans/` |
+| Roboto font (main text font) | SIL Open Font License 1.1 | `assets/fonts/Roboto-OFL.txt` |
 | Share (Android plugin, own code) | GPL-3.0-or-later | `addons/Share/` |
 
 The full license texts of all components above, including the third-party parts

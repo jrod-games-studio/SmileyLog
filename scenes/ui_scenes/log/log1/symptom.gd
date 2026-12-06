@@ -45,6 +45,7 @@ func _set_value_style():
 	value_node.gui_input.connect(_on_value_gui_input)
 	label.add_theme_color_override("font_color", Data.color_font)
 	label.add_theme_font_size_override("font_size", 48)
+	label.add_theme_font_override("font", UI.medium_font())
 	button_notes_label.add_theme_color_override("font_color", Data.color_font_dim)
 
 

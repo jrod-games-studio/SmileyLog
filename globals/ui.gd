@@ -24,7 +24,35 @@ static func box(bg: Color, radius := RADIUS, border := 0, border_color := Color(
 	return sb
 
 
+# ---------------------------------------------------------------- type scale
+# Like Android's type scale: a few fixed text sizes instead of many slightly
+# different ones. Sizes passed to the helpers below snap to the nearest step.
+const FS_CAPTION := 28    # small notes, axis labels (never smaller: easy to read)
+const FS_SMALL := 32      # secondary text, chips, small buttons
+const FS_BODY := 36       # normal text and buttons
+const FS_SUBTITLE := 42   # emphasized text, list entries
+const FS_TITLE := 48      # card and tracker titles
+const FS_HEADLINE := 60   # big numbers, page headlines
+
+
+static func fs(n: int) -> int:
+	if n <= 18 or n > 64:
+		return n  # special sizes (tiny marks, very big numbers) stay
+	if n <= 29:
+		return FS_CAPTION
+	if n <= 33:
+		return FS_SMALL
+	if n <= 38:
+		return FS_BODY
+	if n <= 44:
+		return FS_SUBTITLE
+	if n <= 54:
+		return FS_TITLE
+	return FS_HEADLINE
+
+
 static func label(text: String, font_size := 36, color = null, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	font_size = fs(font_size)
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", font_size)
@@ -36,24 +64,22 @@ static func label(text: String, font_size := 36, color = null, align := HORIZONT
 
 
 ## Slightly bold version of the default font (for titles)
-static var _bold: FontVariation = null
 
 
 static func bold_font() -> Font:
-	if _bold == null:
-		_bold = FontVariation.new()
-		_bold.base_font = ThemeDB.fallback_font if Data.get_tree().root.theme == null or Data.get_tree().root.theme.default_font == null else Data.get_tree().root.theme.default_font
-		var pf = ProjectSettings.get_setting("gui/theme/custom_font", "")
-		if pf != "" and ResourceLoader.exists(pf):
-			_bold.base_font = load(pf)
-		_bold.variation_embolden = 0.7
-	return _bold
+	return Data.app_font(700)
 
 
-## Title label. (The bold font variation is only used for plain text such as
-## the date: with emojis it breaks the glyph spacing.)
+## Medium weight, like titles in Android menus
+static func medium_font() -> Font:
+	return Data.app_font(500)
+
+
+## Title label in medium weight (real font weight, so emojis keep their spacing)
 static func title(text: String, font_size := 46, color = null) -> Label:
-	return label(text, font_size, color)
+	var l := label(text, font_size, color)
+	l.add_theme_font_override("font", medium_font())
+	return l
 
 
 static func dim_label(text: String, font_size := 30) -> Label:
@@ -62,6 +88,7 @@ static func dim_label(text: String, font_size := 30) -> Label:
 
 ## kind: "field" (default raised), "accent", "ghost" (transparent), "card", "chip", "chip_on", "danger"
 static func button(text: String, kind := "field", font_size := 38, min_size := Vector2(0, 110)) -> Button:
+	font_size = fs(font_size)
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = min_size
@@ -171,6 +198,7 @@ static func full_rect(c: Control) -> Control:
 
 ## Segmented control (e.g. D | W | M | Y | All). Returns HBox; calls cb(key) on change.
 static func segmented(options: Array, selected: String, cb: Callable, font_size := 34, subtle := false) -> HBoxContainer:
+	font_size = fs(font_size)
 	var h := hbox(10)
 	var on := "chip_soft" if subtle else "chip_on"
 	for opt in options:
