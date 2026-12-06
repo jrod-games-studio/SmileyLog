@@ -60,7 +60,7 @@ func _init_list():
 		pad.set_meta("is_padding", true)
 		pad.set_meta("is_padding_scroll", false)
 		list_node.add_child(pad)
-		UI.add_hint(list_node, "log2", "🕒 Log what you did and when. Each card is one time span: set start and end with the wheels, tap the pencil to pick activities (e.g. sleep, work, a walk).", -1, Data.margin_side)
+		UI.add_hint(list_node, "log2", "🕒 Log what you did and when. Each card is one time span: set start and end with the wheels, tap the pencil to pick activities (e.g. sleep, work, a walk). Add your own activities in Setup.", -1, Data.margin_side)
 	_build_items_async(cards)
 
 
@@ -127,9 +127,10 @@ func _add_scroll_spacer():
 			list_node.remove_child(child)
 			child.queue_free()
 	
-	# add a spacer to scroll items up (by channging minimum size)
-	var pad_scroll = Control.new()
+	# bottom area: "Edit activities" link + a spacer to scroll items up
+	var pad_scroll = VBoxContainer.new()
 	pad_scroll.custom_minimum_size.y = 800
+	pad_scroll.add_child(UI.edit_link("Edit activities", func(): Data.node_main._on_button_mod_pressed()))
 	pad_scroll.set_meta("is_padding_scroll", true)
 	pad_scroll.set_meta("is_padding", false)
 	list_node.add_child(pad_scroll)	

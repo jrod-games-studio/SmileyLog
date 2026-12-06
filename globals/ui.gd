@@ -472,6 +472,30 @@ static func set_button_icon(b: Button, name: String, fallback: String, size := 5
 	b.add_theme_color_override("icon_disabled_color", Color(col, 0.4))
 
 
+## Small, quiet link with a pencil icon (e.g. "Edit trackers" at the end of a list)
+static func edit_link(text: String, on_press: Callable) -> Control:
+	var b := button(TranslationServer.translate(text), "ghost", 30, Vector2(0, 90))
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	var col: Color = Data.color_font_dim
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(c, col)
+	var tex := icon_texture("edit")
+	if tex != null:
+		b.icon = tex
+		b.expand_icon = false
+		b.add_theme_constant_override("icon_max_width", 36)
+		b.add_theme_constant_override("h_separation", 14)
+		var ic: Color = col if icon_tintable("edit") else Color(1, 1, 1)
+		for c in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color"]:
+			b.add_theme_color_override(c, ic)
+	else:
+		b.text = "✏️  " + b.text
+	b.pressed.connect(on_press)
+	return margin(b, 0, 10, 0, 0)
+
+
 ## Icon + optional text in a row, for building button contents
 static func icon_row(name: String, fallback: String, text: String, size := 56, font_size := 36, color = null) -> HBoxContainer:
 	var h := hbox(18)
