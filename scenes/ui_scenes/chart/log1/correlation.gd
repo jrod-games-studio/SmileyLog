@@ -91,37 +91,24 @@ static func _distinct(a: Array) -> int:
 	return d.size()
 
 
-## Full matrix: m[i][j] = pearson(vars[i] (day d), vars[j] (day d + lag))
-static func matrix(vars: Array, lag: int) -> Array:
-	var m := []
+## All pairs sorted by strength (|r|, strongest first).
+## lag 0: each pair once. lag 1: both directions (A today -> B tomorrow), no A -> A.
+## focus: variable id; if set, only pairs that include it.
+## Returns [{i, j, r, n}] (indices into vars).
+static func ranked(vars: Array, lag: int, focus := "") -> Array:
+	var out := []
 	for i in vars.size():
-		var row := []
 		for j in vars.size():
-			if lag == 0 and i == j:
-				row.append({"r": 1.0, "n": 0, "self": true})
-			elif lag == 0 and j < i:
-				row.append(m[j][i])  # symmetric
-			else:
-				row.append(pearson(vars[i].values, vars[j].values, lag))
-		m.append(row)
-	return m
-
-
-## Pair with the strongest |r| (excluding the diagonal on the same day)
-static func strongest(m: Array, lag: int) -> Vector2i:
-	var best := Vector2i(-1, -1)
-	var best_r := -1.0
-	for i in m.size():
-		for j in m.size():
-			if j <= i and lag == 0:
+			if i == j or (lag == 0 and j < i):
 				continue
-			if i == j:
-				continue  # "Energy -> Energy next day" is less interesting as a default
-			var r = m[i][j].get("r")
-			if r != null and abs(r) > best_r:
-				best_r = abs(r)
-				best = Vector2i(i, j)
-	return best
+			if focus != "" and vars[i].id != focus and vars[j].id != focus:
+				continue
+			var res := pearson(vars[i].values, vars[j].values, lag)
+			if res.r == null:
+				continue
+			out.append({"i": i, "j": j, "r": res.r, "n": res.n})
+	out.sort_custom(func(x, y): return abs(x.r) > abs(y.r))
+	return out
 
 
 static func strength_text(r: float) -> String:
@@ -133,11 +120,3 @@ static func strength_text(r: float) -> String:
 	if a < 0.5:
 		return TranslationServer.translate("moderate")
 	return TranslationServer.translate("strong")
-
-
-## Diverging color: positive = accent, negative = second accent
-static func cell_color(r) -> Color:
-	if r == null:
-		return Color(Data.color_font, 0.05)
-	var base: Color = Data.color_area if r >= 0 else Data.color_area2
-	return Color(base, clamp(abs(r), 0.06, 1.0))

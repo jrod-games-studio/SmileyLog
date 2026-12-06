@@ -5,7 +5,10 @@ extends Control
 const NOTES_KEY := "__notes__"
 const CORR_KEY := "__corr__"
 static var sel_lag := 0          # correlations: 0 = same day, 1 = next day
-static var sel_pair := ["", ""]  # correlations: selected variable ids
+static var sel_pair := ["", ""]  # correlations: the two variables in "pick two" mode
+static var corr_mode := "top"     # top = strongest pairs, pick = choose two yourself
+static var corr_focus := ""       # top mode: only pairs with this variable ("" = all)
+static var corr_n := 3            # top mode: how many pairs
 const RANGES := [["w", "W"], ["m", "M"], ["y", "Y"], ["all", "All"]]
 
 static var sel_feature := ""
@@ -258,13 +261,13 @@ func _on_point_tapped(i: int) -> void:
 
 # ------------------------------------------------------------------ correlations
 var corr_vars: Array = []
-var corr_m: Array = []
-var corr_pair_box: VBoxContainer
-var corr_matrix: CorrMatrix
 
 
 func _build_correlations(keys: Array) -> void:
-	UI.add_hint(body, "corr", "🔗 Which things change together? Each square compares two trackers (or the time spent on an activity). Green: they go up together. Orange: when one goes up, the other goes down. Tap a square to see the details.")
+	UI.add_hint(body, "corr", "🔗 Which things change together? See the strongest pairs among all your trackers and activities, focus on one of them, or pick any two to compare.")
+	body.add_child(UI.segmented([["top", tr("Strongest pairs")], ["pick", tr("Pick two")]], corr_mode, func(k):
+		corr_mode = k
+		_rebuild_body(), 30))
 	body.add_child(UI.segmented([["0", tr("Same day")], ["1", tr("Next day")]], str(sel_lag), func(k):
 		sel_lag = int(k)
 		_rebuild_body(), 28, true))
@@ -276,75 +279,186 @@ func _build_correlations(keys: Array) -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body.add_child(UI.margin(l, 20, 60, 20, 0))
 		return
-	corr_m = Correlation.matrix(corr_vars, sel_lag)
-	# selection: keep the previous pair if possible, else the strongest one
-	var sel := Vector2i(-1, -1)
-	for i in corr_vars.size():
-		for j in corr_vars.size():
-			if corr_vars[i].id == sel_pair[0] and corr_vars[j].id == sel_pair[1] and corr_m[i][j].get("r") != null and not corr_m[i][j].get("self", false):
-				sel = Vector2i(i, j)
-	if sel.x < 0:
-		sel = Correlation.strongest(corr_m, sel_lag)
-
-	var card := UI.panel(Data.color_sep2, 40, 24)
-	var cv := UI.vbox(10)
-	card.add_child(cv)
-	var title := UI.hbox(10)
-	var tl := UI.label(tr("Correlations"), 40)
-	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_child(tl)
-	title.add_child(UI.dim_label("%s – %s" % [Store.pretty_date(keys[0]), Store.pretty_date(keys[-1])], 28))
-	cv.add_child(title)
-	if sel_lag == 1:
-		var cap := UI.dim_label(tr("Rows: this day  →  columns: the next day"), 28)
-		cv.add_child(cap)
-	corr_matrix = CorrMatrix.new()
-	cv.add_child(corr_matrix)
-	corr_matrix.set_matrix(corr_vars, corr_m, sel_lag, sel)
-	corr_matrix.cell_tapped.connect(func(i, j): _show_pair(i, j))
-	var legend := UI.hbox(12)
-	legend.alignment = BoxContainer.ALIGNMENT_CENTER
-	for item in [[Data.color_area, tr("go up together")], [Data.color_area2, tr("opposite")]]:
-		var sw := Panel.new()
-		sw.custom_minimum_size = Vector2(28, 28)
-		sw.add_theme_stylebox_override("panel", UI.box(item[0], 8))
-		var cc := CenterContainer.new()
-		cc.add_child(sw)
-		legend.add_child(cc)
-		legend.add_child(UI.dim_label(item[1] + "   ", 26))
-	cv.add_child(legend)
-	body.add_child(card)
-
-	corr_pair_box = UI.vbox(12)
-	body.add_child(corr_pair_box)
-	if sel.x >= 0:
-		_show_pair(sel.x, sel.y)
+	var period := UI.dim_label("%s – %s" % [Store.pretty_date(keys[0]), Store.pretty_date(keys[-1])], 26)
+	period.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.add_child(period)
+	if corr_mode == "pick":
+		_build_pick_two()
+	else:
+		_build_top_pairs()
+	var warn := UI.dim_label(tr("Correlation shows what changes together – not what causes what."), 26)
+	warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.add_child(UI.margin(warn, 20, 10, 20, 0))
 	body.add_child(UI.spacer(0, 120))
 
 
-func _show_pair(i: int, j: int) -> void:
-	sel_pair = [corr_vars[i].id, corr_vars[j].id]
-	for c in corr_pair_box.get_children():
-		c.queue_free()
+func _var_index(id: String) -> int:
+	for i in corr_vars.size():
+		if corr_vars[i].id == id:
+			return i
+	return -1
+
+
+func _var_name(i: int) -> String:
+	return (corr_vars[i].symbol + " " + corr_vars[i].name).strip_edges()
+
+
+## Picker items: trackers first, then activities
+func _var_items(with_all: bool) -> Array:
+	var items := []
+	if with_all:
+		items.append(["", tr("All trackers & activities")])
+	var kinds := [["tracker", tr("Trackers")], ["activity", tr("Activities")]]
+	for kd in kinds:
+		var first := true
+		for v in corr_vars:
+			if v.kind != kd[0]:
+				continue
+			if first:
+				items.append([null, kd[1]])
+				first = false
+			items.append([v.id, (v.symbol + "  " + v.name).strip_edges()])
+	return items
+
+
+func _build_top_pairs() -> void:
+	if corr_focus != "" and _var_index(corr_focus) < 0:
+		corr_focus = ""
+	var row := UI.hbox(14)
+	var fb := UI.dropdown_button(tr("All trackers & activities") if corr_focus == "" else _var_name(_var_index(corr_focus)), 34)
+	fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fb.pressed.connect(func(): UI.pick(tr("Pairs with…"), _var_items(true), corr_focus, func(id):
+		corr_focus = id
+		_rebuild_body()))
+	row.add_child(fb)
+	body.add_child(row)
+	body.add_child(UI.segmented([["3", tr("Top 3")], ["10", tr("Top 10")], ["100", tr("Top 100")]], str(corr_n), func(k):
+		corr_n = int(k)
+		_rebuild_body(), 28, true))
+
+	var pairs := Correlation.ranked(corr_vars, sel_lag, corr_focus)
+	if pairs.is_empty():
+		var l := UI.dim_label(tr("No pairs with enough days in this period."), 30)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		body.add_child(UI.margin(l, 20, 40, 20, 0))
+		return
+	var n: int = min(corr_n, pairs.size())
+	for k in n:
+		var p: Dictionary = pairs[k]
+		# Top 3: all charts open. Top 10/100: only the strongest one, others open on tap.
+		body.add_child(_pair_row(k + 1, p.i, p.j, p.r, corr_n == 3 or k == 0))
+	if pairs.size() < corr_n and corr_n > 3:
+		var more := UI.dim_label(tr("%d pairs in total") % pairs.size(), 26)
+		more.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		body.add_child(more)
+
+
+## A ranked pair: tappable header (rank, names, r); the chart opens below it.
+func _pair_row(rank: int, i: int, j: int, r: float, open: bool) -> Control:
+	var card := UI.panel(Data.color_sep2, 34, 20)
+	var v := UI.vbox(10)
+	card.add_child(v)
+	var head := Button.new()
+	head.focus_mode = Control.FOCUS_NONE
+	head.flat = true
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	head.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	head.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+	head.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
+	var h := UI.hbox(14)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.full_rect(h)
+	var rk := UI.dim_label("%d." % rank, 30)
+	rk.custom_minimum_size.x = 58
+	var nm := UI.label(_pair_title(i, j), 30)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var rv := UI.label("%.2f" % r, 34, Data.color_area if r >= 0 else Data.color_area2)
+	var chev := UI.icon("chevron_down", "▾", 40, Data.color_font_dim)
+	for c in [rk, nm, rv, chev]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(c)
+	head.add_child(h)
+	v.add_child(head)
+	# keep the button as tall as its (possibly wrapped) text
+	h.minimum_size_changed.connect(func(): head.custom_minimum_size.y = h.get_combined_minimum_size().y)
+	head.custom_minimum_size.y = 80
+	var st := {"details": null}  # lambdas copy local variables, so keep state in a dictionary
+	var toggle := func():
+		if st.details == null:
+			st.details = _pair_details(i, j)
+			v.add_child(st.details)
+		else:
+			st.details.visible = not st.details.visible
+		chev.pivot_offset = chev.size * 0.5
+		chev.rotation_degrees = 180 if st.details.visible else 0
+	head.pressed.connect(toggle)
+	if open:
+		toggle.call()
+	return card
+
+
+func _pair_title(i: int, j: int) -> String:
+	if sel_lag == 0:
+		return _var_name(i) + "  &  " + _var_name(j)
+	return _var_name(i) + "  →  " + _var_name(j) + " " + tr("(next day)")
+
+
+func _build_pick_two() -> void:
+	var a := _var_index(sel_pair[0])
+	var b := _var_index(sel_pair[1])
+	if a < 0 or b < 0 or a == b:
+		# start with the strongest pair
+		var pairs := Correlation.ranked(corr_vars, sel_lag)
+		if pairs.is_empty():
+			a = 0
+			b = 1
+		else:
+			a = pairs[0].i
+			b = pairs[0].j
+		sel_pair = [corr_vars[a].id, corr_vars[b].id]
+	var labels := [tr("First"), tr("Second")] if sel_lag == 0 else [tr("This day"), tr("Next day")]
+	for slot in 2:
+		var row := UI.hbox(14)
+		var cap := UI.dim_label(labels[slot], 28)
+		cap.custom_minimum_size.x = 170
+		row.add_child(cap)
+		var idx: int = a if slot == 0 else b
+		var btn := UI.dropdown_button(_var_name(idx), 32)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var s := slot
+		btn.pressed.connect(func(): UI.pick(labels[s], _var_items(false), sel_pair[s], func(id):
+			sel_pair[s] = id
+			_rebuild_body()))
+		row.add_child(btn)
+		body.add_child(row)
+	var card := UI.panel(Data.color_sep2, 34, 24)
+	var v := UI.vbox(10)
+	card.add_child(v)
+	var t := UI.label(_pair_title(a, b), 32)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(t)
+	v.add_child(_pair_details(a, b))
+	body.add_child(card)
+
+
+## r, strength, a plain-language sentence and the scatter plot for one pair
+func _pair_details(i: int, j: int) -> Control:
+	var v := UI.vbox(12)
 	var a: Dictionary = corr_vars[i]
 	var b: Dictionary = corr_vars[j]
 	var res := Correlation.pearson(a.values, b.values, sel_lag)
 	if res.r == null:
-		return
+		var l := UI.dim_label(tr("Not enough days where both were logged."), 28)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(l)
+		return v
 	var r: float = res.r
-	var card := UI.panel(Data.color_sep2, 40, 28)
-	var v := UI.vbox(12)
-	card.add_child(v)
-	var na: String = (a.symbol + " " + a.name).strip_edges()
-	var nb: String = (b.symbol + " " + b.name).strip_edges()
-	var head := UI.label((na + "  ↔  " + nb) if sel_lag == 0 else (na + "  →  " + nb + " " + tr("(next day)")), 34)
-	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(head)
 	var row := UI.hbox(16)
-	var big := UI.label("r = %.2f" % r, 52, Data.color_area if r >= 0 else Data.color_area2)
-	row.add_child(big)
+	row.add_child(UI.label("r = %.2f" % r, 48, Data.color_area if r >= 0 else Data.color_area2))
 	var st := UI.vbox(0)
-	st.add_child(UI.label(Correlation.strength_text(r), 32))
+	st.add_child(UI.label(Correlation.strength_text(r), 30))
 	st.add_child(UI.dim_label(tr("based on %d days") % res.n, 26))
 	row.add_child(st)
 	v.add_child(row)
@@ -353,16 +467,13 @@ func _show_pair(i: int, j: int) -> void:
 		var sentence := tr("Days with more %s tend to have %s %s") % [a.name, more, b.name]
 		if sel_lag == 1:
 			sentence = tr("After days with more %s, the next day tends to have %s %s") % [a.name, more, b.name]
-		var sl := UI.label(sentence + ".", 30, Data.color_font_dim)
+		var sl := UI.label(sentence + ".", 28, Data.color_font_dim)
 		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(sl)
 	var sc := ScatterChart.new()
 	v.add_child(sc)
 	sc.set_points(res.xs, res.ys, tr("→ %s,  ↑ %s") % [a.name, b.name], "")
-	var warn := UI.dim_label(tr("Correlation shows what changes together – not what causes what."), 26)
-	warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(warn)
-	corr_pair_box.add_child(card)
+	return v
 
 
 # ------------------------------------------------------------------ averaging
