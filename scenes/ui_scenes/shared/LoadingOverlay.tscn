@@ -21,13 +21,3 @@ grow_vertical = 2
 
 [node name="ColorRect" type="ColorRect" parent="M" unique_id=127140609]
 layout_mode = 2
-
-[node name="ProgressBar" type="ProgressBar" parent="M" unique_id=1966060054]
-custom_minimum_size = Vector2(500, 100)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-max_value = 1.0
-show_percentage = false
-
-[connection signal="value_changed" from="M/ProgressBar" to="." method="_on_progress_bar_value_changed"]
