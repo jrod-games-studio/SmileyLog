@@ -62,7 +62,7 @@ func _init_list():
 	pad.set_meta("is_padding", true)
 	pad.set_meta("is_padding_scroll", false)
 	list_node.add_child(pad)
-	UI.add_hint(list_node, "log2", "🕒 Log what you did and when. Each card is one time span: set start and end with the wheels, tap the pencil to pick activities (e.g. rest, work, a walk).", -1, Data.margin_side)
+	UI.add_hint(list_node, "log2", "🕒 Log what you did and when. Each card is one time span: set start and end with the wheels, tap the pencil to pick activities (e.g. sleep, work, a walk).", -1, Data.margin_side)
 	
 	# start async build
 	_build_items_async()

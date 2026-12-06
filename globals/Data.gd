@@ -109,12 +109,9 @@ var symptoms_dict = symptoms_default.duplicate_deep()
 ## Starter trackers for a new install (names are translated on first start).
 ## Existing users keep their own settings file; these are only used if none exists.
 var set1 = {
-	"0": {"label": "⚡Energy", "idx": 0, "min": 0, "max": 10, "positive": 1, "active": true},
-	"1": {"label": "🙂Mood", "idx": 1, "min": 0, "max": 10, "positive": 1, "active": true},
+	"0": {"label": "🙂Mood", "idx": 0, "min": 0, "max": 10, "positive": 1, "active": true},
+	"1": {"label": "⚡Energy", "idx": 1, "min": 0, "max": 10, "positive": 1, "active": true},
 	"2": {"label": "🤕Pain", "idx": 2, "min": 0, "max": 10, "positive": 0, "active": true},
-	"3": {"label": "🌫️Brain fog", "idx": 3, "min": 0, "max": 10, "positive": 0, "active": true},
-	"4": {"label": "😴Sleep quality", "idx": 4, "min": 0, "max": 10, "positive": 1, "active": true},
-	"5": {"label": "🌈Overall day", "idx": 5, "min": 0, "max": 10, "positive": 1, "active": true},
 	"_m": {"v": 2}
 }
 
@@ -129,13 +126,8 @@ var activity_dict = activity_default.duplicate_deep()
 ## Starter activities for a new install
 var set2 = {
 	"0": {"label": "😴Sleeping", "color": "6A8CAF"},
-	"1": {"label": "🛋️Resting", "color": "A3C4BC"},
-	"2": {"label": "💼Work", "color": "C98B6B"},
-	"3": {"label": "🍽️Eating", "color": "D9B26F"},
-	"4": {"label": "🚶Walk", "color": "8FB996"},
-	"5": {"label": "📱Screen time", "color": "8C9BB5"},
-	"6": {"label": "👥Social time", "color": "D98E9E"},
-	"7": {"label": "🚿Self-care", "color": "7FB3A6"},
+	"1": {"label": "💼Work", "color": "C98B6B"},
+	"2": {"label": "🚶Walk", "color": "8FB996"},
 }
 
 
