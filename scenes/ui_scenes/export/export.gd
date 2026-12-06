@@ -18,7 +18,7 @@ const DONATION_URL := "https://www.paypal.com/donate/?hosted_button_id=CA42TDRX3
 ## Project homepage shown in the Google Play build (must not lead to a payment page,
 ## see Google Play Payments policy). Change this to your own website later.
 const HOMEPAGE_URL := "https://jrod-games-studio.github.io/SmileyLog/"
-## Donation page with PayPal + GitHub Sponsors (only used by the F-Droid build)
+## Donation page with PayPal, GitHub Sponsors and Liberapay (only used by the F-Droid build)
 const SUPPORT_URL := "https://jrod-games-studio.github.io/SmileyLog/support.html"
 
 
@@ -92,7 +92,7 @@ func _build() -> void:
 	# --- support / about
 	if is_fdroid_build():
 		var d := _section(v, "Support", "This app is free and has no ads. If it helps you, you can support its development.")
-		_action(d, "heart", "❤️", "Donate", "PayPal or GitHub Sponsors", func(): OS.shell_open(SUPPORT_URL))
+		_action(d, "heart", "❤️", "Donate", "PayPal, GitHub Sponsors or Liberapay", func(): OS.shell_open(SUPPORT_URL))
 	else:
 		var d := _section(v, "About", "This app is free, has no ads and no tracking. News, source code and contact are on the project website.")
 		_action(d, "globe", "🌐", "Project website", HOMEPAGE_URL.replace("https://", ""), func(): OS.shell_open(HOMEPAGE_URL))
