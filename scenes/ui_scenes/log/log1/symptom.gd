@@ -303,6 +303,11 @@ func _update_color():
 			final.text = "🙂"
 		if rel >= 0.8:
 			final.text = "😄"
+	# the bar symbols of "amount" take the bar color (emojis keep their own colors)
+	if positive == 2:
+		final.add_theme_color_override("font_color", _purple_blue(rel, offset))
+	else:
+		final.remove_theme_color_override("font_color")
 	if positive == 2: # Amount
 		grabber_area.bg_color = _purple_blue(rel, offset)
 		if rel < 0.2:

@@ -35,7 +35,6 @@ custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 
 [node name="Middle" type="Control" parent="MarginContainer/VBoxContainer" unique_id=938676898]
-custom_minimum_size = Vector2(0, 1000)
 layout_mode = 2
 size_flags_vertical = 3
 

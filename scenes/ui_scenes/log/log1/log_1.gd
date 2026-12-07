@@ -19,7 +19,10 @@ func activate():
 	load_data(Data.year_month_day)
 	
 	if flag_first_time:
-		await Data.node_main_ready
+		# wait for the main screen only if it isn't ready yet (the signal fires once;
+		# waiting for it later would wait forever and leave the list empty)
+		if Data.node_main == null or not Data.node_main.is_node_ready():
+			await Data.node_main_ready
 		await get_tree().process_frame
 		await get_tree().process_frame
 		init_list()
@@ -37,6 +40,7 @@ func init_list():
 func _init_list():
 	
 	if is_building:
+		_rebuild_pending = true  # a newer request (other day / settings): run it after this build
 		return
 	# Same trackers as last time (only the day changed)? Then just fill in the new values.
 	var sig := _structure_signature()
@@ -100,6 +104,20 @@ func _init_list():
 	Data.node_log._disable_save_button()
 	
 	is_building = false
+	_run_pending()
+
+
+var _rebuild_pending := false
+
+
+## If something asked for the list while it was being built, fill it again now
+## with the data of the day that is shown now.
+func _run_pending() -> void:
+	if not _rebuild_pending:
+		return
+	_rebuild_pending = false
+	load_data(Data.year_month_day)
+	_init_list()
 
 
 var group_headers = {}  # group id -> {"button": Button, "count": Label, "arrow": Label, "ids": Array}

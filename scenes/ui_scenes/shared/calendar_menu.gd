@@ -21,6 +21,8 @@ func _ready() -> void:
 	Data.init_current_date_time()
 	# swipeable day cards replace the arrows and the single date card
 	$MarginContainer.hide()
+	# the strip always has its "Extra large" size: make the top area tall enough
+	get_parent().custom_minimum_size.y = 280.0 * DateStrip.size_factor()
 	strip = DateStrip.new()
 	add_child(strip)
 	move_child(strip, 0)

@@ -154,6 +154,9 @@ var safe_bottom: Control
 
 
 func _setup_safe_area() -> void:
+	# the page area never draws over the date strip or the menus, even if a page
+	# would need more height than the screen has (large text size, short phones)
+	scene_node.clip_contents = true
 	var vb = get_node("MarginContainer/VBoxContainer")
 	safe_top = Control.new()
 	safe_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
