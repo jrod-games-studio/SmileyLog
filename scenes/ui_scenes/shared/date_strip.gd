@@ -19,6 +19,12 @@ const FS_WD := 34
 const FS_DAY := 76
 const FS_MON := 30
 const GAP := 4.0
+## The date strip always has the size of the "Extra large" text setting
+const ALWAYS_SCALE := 1.3
+
+
+static func size_factor() -> float:
+	return ALWAYS_SCALE / max(0.5, Data.ui_scale)
 
 var pos := 0.0                 # day offset at the center (float while moving)
 var target := 0.0              # where the strip is moving to
@@ -148,8 +154,9 @@ func _draw() -> void:
 		order.append(d)
 	order.sort_custom(func(a, b): return abs(a - pos) > abs(b - pos))
 	# text scale so that the full middle card (with the relative line) fits
+	var big := size_factor()
 	var full := _font.get_height(FS_REL) + _font.get_height(FS_WD) + _bold.get_ascent(FS_DAY) + _bold.get_descent(FS_DAY) * 0.3 + _font.get_height(FS_MON) + 3 * GAP
-	var k: float = min(1.0, h * 0.9 * 0.8 / full)
+	var k: float = min(1.0, h * 0.9 * 0.8 / (full * big))
 	for d in order:
 		var dist: float = abs(d - pos)
 		if dist > 3.2:
@@ -173,14 +180,14 @@ func _draw() -> void:
 		var mon := tr(UI.MONTHS[int(key.substr(4, 2)) - 1])
 		if key.substr(0, 4) != today.substr(0, 4):
 			mon += " " + key.substr(2, 2).insert(0, "'")
-		var fs_wd := int(FS_WD * sc * k)
-		var fs_day := int(FS_DAY * sc * k)
-		var fs_mon := int(FS_MON * sc * k)
-		var fs_rel := int(FS_REL * sc * k)
+		var fs_wd := int(FS_WD * sc * k * big)
+		var fs_day := int(FS_DAY * sc * k * big)
+		var fs_mon := int(FS_MON * sc * k * big)
+		var fs_rel := int(FS_REL * sc * k * big)
 		# lines: [relative] weekday / day / month, centered as one block. The relative
 		# line ("Today", "3 days ago") fades in when the day locks in; the block slides
 		# smoothly to make room for it.
-		var gap := GAP * sc * k
+		var gap := GAP * sc * k * big
 		var lh_wd := _font.get_height(fs_wd)
 		var lh_day := _bold.get_ascent(fs_day) + _bold.get_descent(fs_day) * 0.3
 		var lh_mon := _font.get_height(fs_mon)

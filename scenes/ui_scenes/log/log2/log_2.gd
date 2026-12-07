@@ -6,6 +6,7 @@ var node_activity = null
 var flag_first_time = true
 var is_up2date = false
 var is_building = false
+var _rebuild_pending := false
 
 var ITEM = preload("res://scenes/ui_scenes/log/log2/activity.tscn")
 
@@ -47,6 +48,7 @@ func get_usage() -> Dictionary:
 func _init_list():
 	_usage_cache = null
 	if is_building:
+		_rebuild_pending = true  # a newer request (other day): run it after this build
 		return
 	is_building = true
 	var cards := _cards()
@@ -98,6 +100,10 @@ func _build_items_async(cards: Array = []) -> void:
 	_add_scroll_spacer()
 	list_node.queue_sort()
 	is_building = false
+	if _rebuild_pending:
+		_rebuild_pending = false
+		load_data(Data.year_month_day)
+		_init_list()
 
 
 func _split_time(hhmm_hhmm: String) -> Array:
