@@ -1,0 +1,267 @@
+extends VBoxContainer
+
+@onready var time_beg = get_node("M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer/From/TimePicker")
+@onready var time_end = get_node("M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer/To/TimePicker")
+
+
+@onready var margin = get_node("M")
+@onready var panel = get_node("M/VBoxContainer/PanelContainer")
+@onready var panel_activity = get_node("M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/Activity/Panel")
+
+@onready var sel_activities = get_node("M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/Activity/Panel/ScrollContainer/SelActivity")
+@onready var all_activities = get_node("M/VBoxContainer/M/AllActivities")
+@onready var all_activities_parent = get_node("M/VBoxContainer/M")
+
+@onready var button_add = get_node("M/VBoxContainer/MarginContainer/ButtonAdd")
+@onready var button_delete = get_node("M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer/Delete/ButtonDelete")
+@onready var button_edit = get_node("M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer/Edit/ButtonEdit")
+
+var idx = 0
+var time = "hhmm-hhmm"
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	UI.set_button_icon(button_delete, "trash", "🗑️", 54, Data.color_font_dim)
+	UI.set_button_icon(button_edit, "edit", "✍︎", 54, Data.color_font_dim)
+	UI.set_button_icon(button_add, "plus", "+", 44, Data.color_font_dim)
+	var arrow: Label = get_node("M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer/Label")
+	if UI.icon_texture("arrow_right") != null:
+		arrow.text = ""
+		var ic := UI.icon("arrow_right", "", 44, Data.color_font_dim)
+		arrow.add_child(ic)
+		ic.set_anchors_preset(Control.PRESET_CENTER)
+		ic.offset_left = -22
+		ic.offset_right = 22
+		ic.offset_top = -22
+		ic.offset_bottom = 22
+	_fit_width()
+	_set_style()
+	_set_style_buttons()
+	_edit_activate(false)  # the activity picker is built on first use (see _edit_activate)
+
+
+## With a large text size the screen is narrower in UI pixels: make the time wheels
+## and the gaps between them smaller so the row (and the pencil) still fits.
+func _fit_width() -> void:
+	var row := get_node("M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer")
+	var picker_w: float = clamp((UI.view_width() - 420.0) / 2.0, 220.0, 300.0)
+	for side in ["From", "To"]:
+		row.get_node(side).custom_minimum_size.x = picker_w
+		row.get_node(side + "/TimePicker").custom_minimum_size.x = picker_w
+	if picker_w < 300.0:
+		row.get_node("Label").custom_minimum_size.x = 36
+		row.get_node("Control").custom_minimum_size.x = 8
+		for n in ["Delete", "Edit"]:
+			row.get_node(n).custom_minimum_size.x = 90
+
+
+func _set_style():
+	var corner = 40
+	var border = 8
+	
+	# Main Panel
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Data.color_sep2#Data.color_bg
+	panel_style.border_color = Data.color_sep2
+	panel_style.set_corner_radius_all(corner)
+	panel_style.set_border_width_all(border)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	
+	# Sub Panel (for activites)
+	var panel_activity_style = panel_style.duplicate_deep()
+	panel_activity_style.bg_color = Data.color_bg
+	panel_activity.add_theme_stylebox_override("panel", panel_activity_style)
+	
+	# Margin
+	margin.add_theme_constant_override("margin_left", Data.margin_side)
+	margin.add_theme_constant_override("margin_right", Data.margin_side)
+	#margin.add_theme_constant_override("margin_top", 12)
+	#margin.add_theme_constant_override("margin_bottom", 12)
+
+func _set_style_buttons(corner=20, border=8):
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Data.color_sep2
+	#normal.border_color = normal.bg_color.darkened(0.25)
+	normal.set_corner_radius_all(corner)
+	#normal.border_width_bottom = border * 2
+	#normal.border_width_left = border * 2
+	#normal.set_border_width_all(border)
+	
+	# Should be transparent in order to see pressed button normally!
+	var focus := normal.duplicate()
+	focus.bg_color = Color(1,1,1,0)
+	focus.border_color = Color(1,1,1,0)
+	focus.set_corner_radius_all(corner)
+	focus.set_border_width_all(border)
+
+	var pressed := normal.duplicate()
+	pressed.bg_color = Data.color_area
+	#pressed.border_color = Data.color_bg
+	#pressed.set_border_width_all(border)
+	#pressed.set_corner_radius_all(corner)
+	#pressed.border_width_bottom = 0
+	#pressed.border_width_left = 0
+	#pressed.border_width_top = border
+	#pressed.border_width_right = border
+	
+	var disabled := pressed.duplicate()
+	disabled.bg_color = Data.color_sep1
+	disabled.border_color = Data.color_bg
+
+	button_edit.add_theme_stylebox_override("normal", normal)
+	button_edit.add_theme_stylebox_override("hover", normal)
+	button_edit.add_theme_stylebox_override("pressed", pressed)
+	button_edit.add_theme_stylebox_override("disabled", disabled)
+	button_edit.add_theme_stylebox_override("focus", focus)
+	
+	button_delete.add_theme_stylebox_override("normal", normal)
+	button_delete.add_theme_stylebox_override("hover", normal)
+	button_delete.add_theme_stylebox_override("pressed", pressed)
+	button_delete.add_theme_stylebox_override("disabled", disabled)
+	button_delete.add_theme_stylebox_override("focus", focus)
+	
+	
+
+func update_times():
+	_get_times()
+
+
+func _get_times():
+	time = time_beg.get_hh() + time_beg.get_mm() + "-" + time_end.get_hh() + time_end.get_mm()
+	
+
+func set_times(from_hour_new="00", from_minute_new="00", to_hour_new="00", to_minute_new="00"):
+	time = from_hour_new + from_minute_new + "-" + to_hour_new + to_minute_new
+	time_beg.set_hh(from_hour_new)
+	time_beg.set_mm(from_minute_new)
+	time_end.set_hh(to_hour_new)
+	time_end.set_mm(to_minute_new)
+
+
+## Reuse this card for another day: new times and activities, edit mode closed
+func reuse(from_hh: String, from_mm: String, to_hh: String, to_mm: String, a_ids: Array) -> void:
+	if button_edit.button_pressed:
+		button_edit.set_pressed_no_signal(false)
+		_edit_activate(false)
+	for c in sel_activities.get_children():
+		sel_activities.remove_child(c)
+		c.queue_free()
+	set_times(from_hh, from_mm, to_hh, to_mm)
+	add_sel_activities(a_ids)
+
+
+func add_sel_activities(a_ids: Array):
+	for a_id in a_ids:
+		if not Data.set2.has(str(a_id)):
+			continue  # unknown id (e.g. file from another device): skip instead of crashing
+		var a_new = ITEM_SCENE.instantiate()
+		var label = Data.set2[str(a_id)].label
+		var color = Color(Data.set2[str(a_id)].color)
+		sel_activities.add_child(a_new)
+		a_new.set_style(str(a_id), color, label)
+
+
+var _picker_built := false
+const ITEM_SCENE := preload("res://scenes/ui_scenes/log/log2/activity_item.tscn")
+
+
+func _add_all_activities():
+	_picker_built = true
+	
+	# add one that can be edited:
+	var a_edit = ITEM_SCENE.instantiate()
+	all_activities.add_child(a_edit)
+	a_edit.set_as_new()
+
+	# Suggestions first (most used in the last 30 days), then by user group.
+	# Hidden activities are not offered (their past data stays untouched).
+	var visible_ids = Store.set2_ids(Data.set2, false)
+	var usage = Data.node_log.log2.get_usage()
+	var used = visible_ids.filter(func(i): return usage.has(i))
+	used.sort_custom(func(a, b): return usage[a].count > usage[b].count)
+	var recent = used.slice(0, 8)
+	var groups = Store.load_groups().log2
+	var sections = []
+	if recent.size() > 0 and visible_ids.size() > 8:
+		sections.append(["Frequently used", recent])
+	else:
+		recent = []  # few activities: no extra section needed
+	var gids = []
+	for g in groups:
+		gids.append(g.id)
+	var rest = []
+	for g in groups:
+		var ids = visible_ids.filter(func(i): return str(Data.set2[i].get("group", "")) == g.id and not (i in recent))
+		if ids.size() > 0:
+			sections.append([g.name, ids])
+	for i in visible_ids:
+		if not (i in recent) and not (str(Data.set2[i].get("group", "")) in gids):
+			rest.append(i)
+	if rest.size() > 0:
+		sections.append(["Other" if sections.size() > 0 else "", rest])
+	for sec in sections:
+		if sec[0] != "":
+			var h = UI.label(sec[0], 30, Data.color_font_dim)
+			h.custom_minimum_size = Vector2(UI.view_width() - 180.0, 70)  # full line: starts a new row
+			h.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+			all_activities.add_child(h)
+		for ac in sec[1]:
+			var a_new = ITEM_SCENE.instantiate()
+			var label = Data.set2[str(ac)].label
+			var color = Color(Data.set2[str(ac)].color)
+			all_activities.add_child(a_new)
+			a_new.set_style(str(ac), color, label)
+
+
+func set_idx(idx_new=0):
+	idx = idx_new
+
+
+func _edit_activate(flag):
+	time_beg.edit_activate(flag)
+	time_end.edit_activate(flag)
+	if flag:
+		Data.node_log.log2.node_activity = self # Save reference of this (current) activity
+		if not _picker_built:
+			_add_all_activities()  # built only when needed: most cards are never edited
+		all_activities_parent.show()
+		button_delete.show()
+		button_add.hide()
+	else:
+		all_activities_parent.hide()
+		button_delete.hide()
+		button_add.show()
+	
+
+func _on_button_add_pressed() -> void:
+	Data.node_log.log2.add_new_item(idx, self)
+	#button_add.hide()	
+	#Data.node_log.enable_save_button()
+	Data.node_log.log2.auto_save()
+
+
+func _on_button_edit_toggled(toggled_on: bool) -> void:
+	#Data.node_log.enable_save_button()
+	if toggled_on:
+		_edit_activate(true)
+	else:
+		_edit_activate(false)
+
+
+func _on_button_delete_pressed() -> void:
+	var l2 = Data.node_log.log2
+	var before: Dictionary = l2.collect()
+	var day: String = Data.year_month_day
+	update_times()
+	var names := []
+	for a in sel_activities.get_children():
+		if Data.set2.has(str(a.id)):
+			names.append(UI.split_entry(Data.set2[str(a.id)])[1])
+	var span := "%s:%s–%s:%s" % [time.substr(0, 2), time.substr(2, 2), time.substr(5, 2), time.substr(7, 2)]
+	var text := tr("Deleted %s") % span
+	if not names.is_empty():
+		text += " · " + ", ".join(names)
+	self.queue_free()
+	l2.auto_save()
+	UndoToast.show_change(text, func(): l2.restore_day(day, before))

@@ -1,0 +1,333 @@
+keys,en,de
+Log,Log,Eintragen
+Insights,Insights,Auswertung
+Setup,Setup,Einrichten
+Data,Data,Daten
+Daily check-in,Daily check-in,Tages-Check-in
+Timeline,Timeline,Zeitleiste
+Today,Today,Heute
+Yesterday,Yesterday,Gestern
+Tomorrow,Tomorrow,Morgen
+%d days ago,%d days ago,vor %d Tagen
+In %d days,In %d days,in %d Tagen
+✓ Saved,✓ Saved,✓ Gespeichert
+Save,Save,Speichern
+Mo,Mo,Mo
+Tu,Tu,Di
+We,We,Mi
+Th,Th,Do
+Fr,Fr,Fr
+Sa,Sa,Sa
+Su,Su,So
+Monday,Monday,Montag
+Tuesday,Tuesday,Dienstag
+Wednesday,Wednesday,Mittwoch
+Thursday,Thursday,Donnerstag
+Friday,Friday,Freitag
+Saturday,Saturday,Samstag
+Sunday,Sunday,Sonntag
+Jan,Jan,Jan
+Feb,Feb,Feb
+Mar,Mar,Mär
+Apr,Apr,Apr
+May,May,Mai
+Jun,Jun,Jun
+Jul,Jul,Jul
+Aug,Aug,Aug
+Sep,Sep,Sep
+Oct,Oct,Okt
+Nov,Nov,Nov
+Dec,Dec,Dez
+January,January,Januar
+February,February,Februar
+March,March,März
+April,April,April
+June,June,Juni
+July,July,Juli
+August,August,August
+September,September,September
+October,October,Oktober
+November,November,November
+December,December,Dezember
+Go to today,Go to today,Zu heute
+Choose year,Choose year,Jahr wählen
+nothing,nothing,nichts
+partly,partly,teilweise
+complete,complete,vollständig
+Left mark 🙂 daily check-in  ·  right mark 🕒 timeline,Left mark 🙂 daily check-in  ·  right mark 🕒 timeline,Linkes Zeichen 🙂 Tages-Check-in  ·  rechtes Zeichen 🕒 Zeitleiste
+Got it,Got it,Verstanden
+"👋 Welcome! Rate how you feel today by moving the sliders. Tap a number to type it, tap the note icon to add a note. Everything is saved automatically. Want other trackers? Change them in Setup.","👋 Welcome! Rate how you feel today by moving the sliders. Tap a number to type it, tap the note icon to add a note. Everything is saved automatically. Want other trackers? Change them in Setup.","👋 Willkommen! Bewerte mit den Schiebereglern, wie es dir heute geht. Tippe auf eine Zahl, um sie einzugeben, und auf das Notiz-Symbol für eine Notiz. Alles wird automatisch gespeichert. Andere Tracker? Ändere sie unter Einrichten."
+"🕒 Log what you did and when. Each card is one time span: set start and end with the wheels, tap the pencil to pick activities (e.g. sleep, work, a walk). Add your own activities in Setup.","🕒 Log what you did and when. Each card is one time span: set start and end with the wheels, tap the pencil to pick activities (e.g. sleep, work, a walk). Add your own activities in Setup.","🕒 Halte fest, was du wann gemacht hast. Jede Karte ist ein Zeitraum: Beginn und Ende mit den Rädern einstellen, mit dem Stift Aktivitäten auswählen (z. B. Schlafen, Arbeit, Spaziergang). Eigene Aktivitäten fügst du unter Einrichten hinzu."
+"📈 See how a tracker changed over time. Pick it above, choose the period, then tap or swipe across the chart to see each day.","📈 See how a tracker changed over time. Pick it above, choose the period, then tap or swipe across the chart to see each day.","📈 Sieh dir an, wie sich ein Tracker verändert hat. Oben auswählen, Zeitraum wählen und dann auf das Diagramm tippen oder darüber wischen, um jeden Tag zu sehen."
+"🕒 Your timeline: one day as a clock (D) or many days as rows (W, M, Y). The summary shows how often and how long each activity happened.","🕒 Your timeline: one day as a clock (D) or many days as rows (W, M, Y). The summary shows how often and how long each activity happened.","🕒 Deine Zeitleiste: ein Tag als Uhr (T) oder viele Tage als Zeilen (W, M, J). Die Zusammenfassung zeigt, wie oft und wie lange jede Aktivität war."
+"⚙️ Here you choose what you rate in your daily check-in, e.g. Energy, Pain or Sleep. Each tracker gets an emoji and a range. Groups keep long lists tidy.","⚙️ Here you choose what you rate in your daily check-in, e.g. Energy, Pain or Sleep. Each tracker gets an emoji and a range. Groups keep long lists tidy.","⚙️ Hier legst du fest, was du im Tages-Check-in bewertest, z. B. Energie, Schmerz oder Schlaf. Jeder Tracker bekommt ein Emoji und einen Wertebereich. Gruppen halten lange Listen übersichtlich."
+"⚙️ These are the activities for your timeline, e.g. Rest, Work or a walk. Sort them into groups to find them faster.","⚙️ These are the activities for your timeline, e.g. Rest, Work or a walk. Sort them into groups to find them faster.","⚙️ Das sind die Aktivitäten für deine Zeitleiste, z. B. Ruhe, Arbeit oder ein Spaziergang. Sortiere sie in Gruppen, um sie schneller zu finden."
+"🔗 Which things change together? Each square compares two trackers (or the time spent on an activity). Green: they go up together. Orange: when one goes up, the other goes down. Tap a square to see the details.","🔗 Which things change together? Each square compares two trackers (or the time spent on an activity). Green: they go up together. Orange: when one goes up, the other goes down. Tap a square to see the details.","🔗 Was verändert sich gemeinsam? Jedes Feld vergleicht zwei Tracker (oder die Zeit für eine Aktivität). Grün: Sie steigen zusammen. Orange: Steigt das eine, sinkt das andere. Tippe auf ein Feld für Details."
+New,New,Neu
+Notes,Notes,Notizen
+What happened? How did it feel?,What happened? How did it feel?,Was ist passiert? Wie hat es sich angefühlt?
+Cancel,Cancel,Abbrechen
+Delete,Delete,Löschen
+Delete note?,Delete note?,Notiz löschen?
+The note for this day will be removed.,The note for this day will be removed.,Die Notiz für diesen Tag wird entfernt.
+Discard changes?,Discard changes?,Änderungen verwerfen?
+Your changes to this note will be lost.,Your changes to this note will be lost.,Deine Änderungen an dieser Notiz gehen verloren.
+Discard,Discard,Verwerfen
+Range %s – %s,Range %s – %s,Bereich %s – %s
+Clear,Clear,Leeren
+Done,Done,Fertig
+Frequently used,Frequently used,Häufig genutzt
+Other,Other,Weitere
+W,W,W
+M,M,M
+Y,Y,J
+D,D,T
+All,All,Alle
+Show,Show,Anzeigen
+📝  All text notes,📝  All text notes,📝  Alle Notizen
+🔗  Correlations,🔗  Correlations,🔗  Zusammenhänge
+Trackers,Trackers,Tracker
+Hidden trackers,Hidden trackers,Ausgeblendete Tracker
+Each day,Each day,Jeder Tag
+Weekly Ø,Weekly Ø,Wochen-Ø
+Monthly Ø,Monthly Ø,Monats-Ø
+Yearly Ø,Yearly Ø,Jahres-Ø
+min,min,min
+max,max,max
+days,days,Tage
+No values in this period,No values in this period,Keine Werte in diesem Zeitraum
+Tap a day for details  ·  ● = day has a note,Tap a day for details  ·  ● = day has a note,Tippe auf einen Tag für Details  ·  ● = Tag mit Notiz
+no value,no value,kein Wert
+No note,No note,Keine Notiz
+1 note,1 note,1 Notiz
+%d notes,%d notes,%d Notizen
+%d of %d days logged,%d of %d days logged,%d von %d Tagen eingetragen
+No notes in this period,No notes in this period,Keine Notizen in diesem Zeitraum
+Tap a colored block to see what happened,Tap a colored block to see what happened,"Tippe auf einen farbigen Block, um zu sehen, was war"
+Summary,Summary,Zusammenfassung
+Nothing logged in this period,Nothing logged in this period,In diesem Zeitraum nichts eingetragen
+times,times,Mal
+total,total,gesamt
+Ø / day,Ø / day,Ø / Tag
+Same day,Same day,Gleicher Tag
+Next day,Next day,Nächster Tag
+Correlations,Correlations,Zusammenhänge
+"Not enough data yet. Choose a longer period (M, Y or All) or keep logging for a few more days.","Not enough data yet. Choose a longer period (M, Y or All) or keep logging for a few more days.","Noch nicht genug Daten. Wähle einen längeren Zeitraum (M, J oder Alle) oder trage noch ein paar Tage weiter ein."
+Rows: this day  →  columns: the next day,Rows: this day  →  columns: the next day,Zeilen: dieser Tag  →  Spalten: der nächste Tag
+go up together,go up together,steigen zusammen
+opposite,opposite,gegenläufig
+(next day),(next day),(nächster Tag)
+(hours),(hours),(Stunden)
+based on %d days,based on %d days,aus %d Tagen
+more,more,mehr
+less,less,weniger
+Days with more %s tend to have %s %s,Days with more %s tend to have %s %s,Tage mit mehr %s haben tendenziell %s %s
+"After days with more %s, the next day tends to have %s %s","After days with more %s, the next day tends to have %s %s",Nach Tagen mit mehr %s hat der nächste Tag tendenziell %s %s
+"→ %s,  ↑ %s","→ %s,  ↑ %s","→ %s,  ↑ %s"
+Correlation shows what changes together – not what causes what.,Correlation shows what changes together – not what causes what.,"Ein Zusammenhang zeigt, was sich gemeinsam verändert – nicht, was die Ursache ist."
+no relation,no relation,kein Zusammenhang
+weak,weak,schwach
+moderate,moderate,mittel
+strong,strong,stark
++  New tracker,+  New tracker,+  Neuer Tracker
++  New group,+  New group,+  Neue Gruppe
++  New activity,+  New activity,+  Neue Aktivität
+Tap to edit  ·  hold and drag to reorder or move into a group,Tap to edit  ·  hold and drag to reorder or move into a group,Tippen zum Bearbeiten  ·  halten und ziehen zum Sortieren oder Verschieben in eine Gruppe
+Tap to edit  ·  hold and drag to sort or move into a group,Tap to edit  ·  hold and drag to sort or move into a group,Tippen zum Bearbeiten  ·  halten und ziehen zum Sortieren oder Verschieben in eine Gruppe
+Not in a group,Not in a group,Ohne Gruppe
+New tracker,New tracker,Neuer Tracker
+Edit tracker,Edit tracker,Tracker bearbeiten
+Symbol and name,Symbol and name,Symbol und Name
+Name,Name,Name
+"Any emoji works: tap the field and use your keyboard's emoji button, or pick one below.","Any emoji works: tap the field and use your keyboard's emoji button, or pick one below.",Jedes Emoji geht: Tippe in das Feld und nutze die Emoji-Taste deiner Tastatur oder wähle unten eins aus.
+Type,Type,Art
+Higher is better,Higher is better,Höher ist besser
+Lower is better,Lower is better,Niedriger ist besser
+Amount,Amount,Menge
+Duration,Duration,Dauer
+Time of day,Time of day,Uhrzeit
+"e.g. energy, mood, sleep quality","e.g. energy, mood, sleep quality","z. B. Energie, Stimmung, Schlafqualität"
+"e.g. pain, brain fog, stress","e.g. pain, brain fog, stress","z. B. Schmerz, Brain Fog, Stress"
+"e.g. cigarettes, coffees, glasses of water","e.g. cigarettes, coffees, glasses of water","z. B. Zigaretten, Kaffees, Gläser Wasser"
+"e.g. hours worked, hours outside","e.g. hours worked, hours outside","z. B. Arbeitsstunden, Stunden draußen"
+"e.g. sleep start, wake up time","e.g. sleep start, wake up time","z. B. Einschlafzeit, Aufwachzeit"
+Value range,Value range,Wertebereich
+from,from,von
+to,to,bis
+Group,Group,Gruppe
+No group,No group,Keine Gruppe
+Show in the daily list,Show in the daily list,In der Tagesliste anzeigen
+Hidden trackers keep all their past data and still appear in the charts.,Hidden trackers keep all their past data and still appear in the charts.,Ausgeblendete Tracker behalten alle bisherigen Daten und erscheinen weiter in den Diagrammen.
+Please enter a name,Please enter a name,Bitte gib einen Namen ein
+The upper limit must be bigger than the lower limit,The upper limit must be bigger than the lower limit,Die Obergrenze muss größer als die Untergrenze sein
+New group,New group,Neue Gruppe
+Edit group,Edit group,Gruppe bearbeiten
+"e.g. Sleep, Food, Medication","e.g. Sleep, Food, Medication","z. B. Schlaf, Essen, Medikamente"
+"e.g. Food, Medication, Rest","e.g. Food, Medication, Rest","z. B. Essen, Medikamente, Ruhe"
+Move up,Move up,Nach oben
+Move down,Move down,Nach unten
+Delete group,Delete group,Gruppe löschen
+Delete group?,Delete group?,Gruppe löschen?
+"The trackers stay, they are just no longer in this group.","The trackers stay, they are just no longer in this group.","Die Tracker bleiben erhalten, sie sind nur nicht mehr in dieser Gruppe."
+"The activities stay, they are just no longer in this group.","The activities stay, they are just no longer in this group.","Die Aktivitäten bleiben erhalten, sie sind nur nicht mehr in dieser Gruppe."
+My groups,My groups,Meine Gruppen
+By usage,By usage,Nach Nutzung
+Grouped automatically by how often you logged them in the last 30 days.,Grouped automatically by how often you logged them in the last 30 days.,"Automatisch gruppiert danach, wie oft du sie in den letzten 30 Tagen eingetragen hast."
+Almost every day,Almost every day,Fast jeden Tag
+Often,Often,Oft
+Rarely,Rarely,Selten
+Not used in the last 30 days,Not used in the last 30 days,In den letzten 30 Tagen nicht genutzt
+%d days,%d days,%d Tage
+New activity,New activity,Neue Aktivität
+Edit activity,Edit activity,Aktivität bearbeiten
+Color,Color,Farbe
+Custom color,Custom color,Eigene Farbe
+Hide (delete),Hide (delete),Ausblenden (löschen)
+Show in the picker again,Show in the picker again,Wieder in der Auswahl anzeigen
+Hidden. Past entries are kept and still shown in charts.,Hidden. Past entries are kept and still shown in charts.,Ausgeblendet. Bisherige Einträge bleiben erhalten und erscheinen weiter in den Diagrammen.
+Your data,Your data,Deine Daten
+Backup & export,Backup & export,Sicherung & Export
+"Back up, restore, or export for spreadsheets","Back up, restore, or export for spreadsheets","Sichern, wiederherstellen oder für Tabellen exportieren"
+No backup made yet,No backup made yet,Noch keine Sicherung erstellt
+Last backup: %s,Last backup: %s,Letzte Sicherung: %s
+Appearance,Appearance,Darstellung
+Icons,Icons,Symbole
+Colorful,Colorful,Bunt
+Simple,Simple,Schlicht
+Emoji,Emoji,Emoji
+Language,Language,Sprache
+Automatic,Automatic,Automatisch
+Colors & theme,Colors & theme,Farben & Design
+(customized),(customized),(angepasst)
+Custom,Custom,Eigenes
+Support,Support,Unterstützen
+"This app is free and has no ads. If it helps you, you can support its development.","This app is free and has no ads. If it helps you, you can support its development.","Diese App ist kostenlos und werbefrei. Wenn sie dir hilft, kannst du ihre Entwicklung unterstützen."
+Donate,Donate,Spenden
+"PayPal, GitHub Sponsors or Liberapay","PayPal, GitHub Sponsors or Liberapay","PayPal, GitHub Sponsors oder Liberapay"
+About,About,Über
+"This app is free, has no ads and no tracking. News, source code and contact are on the project website.","This app is free, has no ads and no tracking. News, source code and contact are on the project website.","Diese App ist kostenlos, ohne Werbung und ohne Tracking. Neuigkeiten, Quellcode und Kontakt findest du auf der Projekt-Website."
+Project website,Project website,Projekt-Website
+Your data is stored only on this phone unless you share or save a backup.,Your data is stored only on this phone unless you share or save a backup.,"Deine Daten sind nur auf diesem Handy gespeichert, außer du teilst oder speicherst eine Sicherung."
+"A backup contains all entries and settings (.json). Keep a copy outside the phone, e.g. in your cloud drive.","A backup contains all entries and settings (.json). Keep a copy outside the phone, e.g. in your cloud drive.","Eine Sicherung enthält alle Einträge und Einstellungen (.json). Bewahre eine Kopie außerhalb des Handys auf, z. B. in deinem Cloud-Speicher."
+Share backup…,Share backup…,Sicherung teilen…
+"Send it to a cloud drive, e-mail, messenger…","Send it to a cloud drive, e-mail, messenger…","An Cloud-Speicher, E-Mail, Messenger … senden"
+Save backup to…,Save backup to…,Sicherung speichern unter…
+Choose a folder on this phone,Choose a folder on this phone,Ordner auf diesem Handy wählen
+Restore from backup…,Restore from backup…,Aus Sicherung wiederherstellen…
+You'll see what's inside before anything changes,You'll see what's inside before anything changes,"Du siehst den Inhalt, bevor sich etwas ändert"
+Spreadsheet (.csv),Spreadsheet (.csv),Tabelle (.csv)
+"One row per day, one column per tracker","One row per day, one column per tracker","Eine Zeile pro Tag, eine Spalte pro Tracker"
+One row per activity and time span,One row per activity and time span,Eine Zeile pro Aktivität und Zeitraum
+Save backup,Save backup,Sicherung speichern
+Choose a backup,Choose a backup,Sicherung auswählen
+"Could not write the file. Please try ""Share backup"" instead.","Could not write the file. Please try ""Share backup"" instead.",Die Datei konnte nicht geschrieben werden. Bitte nutze stattdessen „Sicherung teilen“.
+Backup saved,Backup saved,Sicherung gespeichert
+Could not open this file.,Could not open this file.,Diese Datei konnte nicht geöffnet werden.
+Saved to %s,Saved to %s,Gespeichert unter %s
+This is not a backup file of this app.,This is not a backup file of this app.,Das ist keine Sicherungsdatei dieser App.
+"The file is missing ""%s"" – it is not a complete backup.","The file is missing ""%s"" – it is not a complete backup.",In der Datei fehlt „%s“ – sie ist keine vollständige Sicherung.
+Unexpected entry in the daily data: %s,Unexpected entry in the daily data: %s,Unerwarteter Eintrag in den Tagesdaten: %s
+Unexpected entry in the timeline data: %s,Unexpected entry in the timeline data: %s,Unerwarteter Eintrag in der Zeitleiste: %s
+The backup contains no trackers.,The backup contains no trackers.,Die Sicherung enthält keine Tracker.
+Can't restore,Can't restore,Wiederherstellen nicht möglich
+Nothing was changed.,Nothing was changed.,Es wurde nichts verändert.
+OK,OK,OK
+"This backup contains:
+• %d days of daily check-ins
+• %d days of timeline
+• %d trackers, %d activities","This backup contains:
+• %d days of daily check-ins
+• %d days of timeline
+• %d trackers, %d activities","Diese Sicherung enthält:
+• %d Tage Tages-Check-in
+• %d Tage Zeitleiste
+• %d Tracker, %d Aktivitäten"
+• from %s to %s,• from %s to %s,• von %s bis %s
+Restoring REPLACES everything currently in the app. A safety backup of the current state is saved first (you can share it from the private backups afterwards).,Restoring REPLACES everything currently in the app. A safety backup of the current state is saved first (you can share it from the private backups afterwards).,"Das Wiederherstellen ERSETZT alles, was jetzt in der App ist. Vorher wird automatisch eine Sicherung des aktuellen Stands angelegt."
+Restore this backup?,Restore this backup?,Diese Sicherung wiederherstellen?
+Replace my data,Replace my data,Meine Daten ersetzen
+Backup restored,Backup restored,Sicherung wiederhergestellt
+Templates,Templates,Vorlagen
+Preview,Preview,Vorschau
+Fine-tune colors,Fine-tune colors,Farben anpassen
+Reset fine-tuning,Reset fine-tuning,Anpassungen zurücksetzen
+Apply,Apply,Übernehmen
+Selected tab,Selected tab,Gewählter Reiter
+Tab,Tab,Reiter
+Button,Button,Knopf
+Background,Background,Hintergrund
+Tracks & lines,Tracks & lines,Spuren & Linien
+Cards,Cards,Karten
+Buttons & fields,Buttons & fields,Knöpfe & Felder
+Accent,Accent,Akzent
+Second accent,Second accent,Zweiter Akzent
+Text,Text,Text
+Text on accent,Text on accent,Text auf Akzent
+Original,Original,Original
+Midnight,Midnight,Mitternacht
+OLED Black,OLED Black,OLED-Schwarz
+Graphite Rose,Graphite Rose,Graphit Rosé
+Sunset Dusk,Sunset Dusk,Abenddämmerung
+Sunset Glow,Sunset Glow,Abendrot
+Paper,Paper,Papier
+Lavender,Lavender,Lavendel
+⚡Energy,⚡Energy,⚡Energie
+🙂Mood,🙂Mood,🙂Stimmung
+🤕Pain,🤕Pain,🤕Schmerz
+🌫️Brain fog,🌫️Brain fog,🌫️Brain Fog
+😴Sleep quality,😴Sleep quality,😴Schlafqualität
+🌈Overall day,🌈Overall day,🌈Tag insgesamt
+😴Sleeping,😴Sleeping,😴Schlafen
+🛋️Resting,🛋️Resting,🛋️Ausruhen
+💼Work,💼Work,💼Arbeit
+🍽️Eating,🍽️Eating,🍽️Essen
+🚶Walk,🚶Walk,🚶Spaziergang
+📱Screen time,📱Screen time,📱Bildschirmzeit
+👥Social time,👥Social time,👥Zeit mit anderen
+🚿Self-care,🚿Self-care,🚿Selbstfürsorge
+"Feedback & bug reports","Feedback & bug reports","Feedback & Fehler melden"
+"Report a bug or suggest a feature","Report a bug or suggest a feature","Fehler melden oder Funktion vorschlagen"
+"Open-source licenses","Open-source licenses","Open-Source-Lizenzen"
+"Software used in this app","Software used in this app","In dieser App verwendete Software"
+"SmileyLog is free software and is built with the open-source components below. Thank you to everyone who made them.","SmileyLog is free software and is built with the open-source components below. Thank you to everyone who made them.","SmileyLog ist freie Software und nutzt die folgenden Open-Source-Komponenten. Danke an alle, die sie entwickelt haben."
+"Show license text","Show license text","Lizenztext anzeigen"
+"Hide license text","Hide license text","Lizenztext ausblenden"
+"Parts of the Godot Engine","Parts of the Godot Engine","Bestandteile der Godot Engine"
+"The Godot Engine itself includes these third-party components.","The Godot Engine itself includes these third-party components.","Die Godot Engine selbst enthält diese Komponenten von Drittanbietern."
+"%d components","%d components","%d Komponenten"
+"🔗 Which things change together? See the strongest pairs among all your trackers and activities, focus on one of them, or pick any two to compare.","🔗 Which things change together? See the strongest pairs among all your trackers and activities, focus on one of them, or pick any two to compare.","🔗 Was verändert sich gemeinsam? Sieh dir die stärksten Paare unter all deinen Trackern und Aktivitäten an, konzentriere dich auf einen davon oder wähle zwei zum Vergleichen."
+"Strongest pairs","Strongest pairs","Stärkste Paare"
+"Pick two","Pick two","Zwei wählen"
+"All trackers & activities","All trackers & activities","Alle Tracker & Aktivitäten"
+"Activities","Activities","Aktivitäten"
+"Pairs with…","Pairs with…","Paare mit …"
+"Top 3","Top 3","Top 3"
+"Top 10","Top 10","Top 10"
+"Top 100","Top 100","Top 100"
+"No pairs with enough days in this period.","No pairs with enough days in this period.","Keine Paare mit genug Tagen in diesem Zeitraum."
+"%d pairs in total","%d pairs in total","%d Paare insgesamt"
+"First","First","Erstes"
+"Second","Second","Zweites"
+"This day","This day","Dieser Tag"
+"Not enough days where both were logged.","Not enough days where both were logged.","Zu wenige Tage, an denen beides erfasst wurde."
+"🔗 Which things change together, also with a delay? SmileyLog compares every pair on the same day and up to 7 days later and shows the strongest. Tap a pair to see the details.","🔗 Which things change together, also with a delay? SmileyLog compares every pair on the same day and up to 7 days later and shows the strongest. Tap a pair to see the details.","🔗 Was verändert sich gemeinsam, auch mit Verzögerung? SmileyLog vergleicht jedes Paar am selben Tag und bis zu 7 Tage später und zeigt die stärksten. Tippe auf ein Paar für Details."
+"Same day only","Same day only","Nur selber Tag"
+"Up to 7 days later","Up to 7 days later","Bis 7 Tage später"
+"Looking for patterns…","Looking for patterns…","Suche nach Mustern …"
+"Correlation shows what changes together – not what causes what. With many pairs and delays, some strong results happen by chance: trust patterns that show up again in other periods.","Correlation shows what changes together – not what causes what. With many pairs and delays, some strong results happen by chance: trust patterns that show up again in other periods.","Korrelation zeigt, was sich gemeinsam verändert – nicht, was was verursacht. Bei vielen Paaren und Verzögerungen entstehen manche starken Ergebnisse zufällig: Vertraue Mustern, die auch in anderen Zeiträumen auftauchen."
+"same day","same day","selber Tag"
+"1 day later","1 day later","1 Tag später"
+"%d days later","%d days later","%d Tage später"
+"%s first","%s first","%s zuerst"
+"After days with more %s, %d days later there tends to be %s %s","After days with more %s, %d days later there tends to be %s %s","Nach Tagen mit mehr %s gibt es %d Tage später eher %s %s"
+"Edit trackers","Edit trackers","Tracker bearbeiten"
+"Edit activities","Edit activities","Aktivitäten bearbeiten"
+"Undo","Undo","Rückgängig"
+"Deleted %s","Deleted %s","%s gelöscht"
+"Text under the menu icons","Text under the menu icons","Text bei den Menü-Symbolen"
+"Hide","Hide","Ausblenden"
+"Text size","Text size","Textgröße"
+"Small","Small","Klein"
+"Normal","Normal","Normal"
+"Large","Large","Groß"
+"Extra large","Extra large","Sehr groß"

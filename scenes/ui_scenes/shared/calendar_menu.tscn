@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://di48rqd2ytl4h"]
+
+[ext_resource type="PackedScene" uid="uid://c1hhr3awb3k2v" path="res://scenes/ui_scenes/shared/button_normal.tscn" id="1_l3koc"]
+[ext_resource type="Script" uid="uid://cpb6xwseitacm" path="res://scenes/ui_scenes/shared/calendar_menu.gd" id="1_txup7"]
+[ext_resource type="PackedScene" uid="uid://cdjh54dw7ncm2" path="res://scenes/ui_scenes/shared/date_card.tscn" id="2_txup7"]
+
+[node name="CalendarMenu" type="Control" unique_id=869222281]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_txup7")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1690565972]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -85.0
+offset_bottom = 85.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=37888141]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="space1" type="Control" parent="MarginContainer/HBoxContainer" unique_id=560113543]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="ButtonLeft" parent="MarginContainer/HBoxContainer" unique_id=566902738 instance=ExtResource("1_l3koc")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 60
+text = "<"
+
+[node name="space2" type="Control" parent="MarginContainer/HBoxContainer" unique_id=97314791]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DateCard" parent="MarginContainer/HBoxContainer" unique_id=558828875 instance=ExtResource("2_txup7")]
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 1
+
+[node name="space3" type="Control" parent="MarginContainer/HBoxContainer" unique_id=1770605521]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ButtonRight" parent="MarginContainer/HBoxContainer" unique_id=2001456350 instance=ExtResource("1_l3koc")]
+layout_mode = 2
+size_flags_horizontal = 10
+theme_override_font_sizes/font_size = 60
+text = ">"
+
+[node name="space4" type="Control" parent="MarginContainer/HBoxContainer" unique_id=1448875158]
+layout_mode = 2
+
+[node name="Sep1" type="ColorRect" parent="." unique_id=628788353]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[connection signal="pressed" from="MarginContainer/HBoxContainer/ButtonLeft" to="." method="_on_button_left_pressed"]
+[connection signal="pressed" from="MarginContainer/HBoxContainer/DateCard" to="." method="_on_date_card_pressed"]
+[connection signal="pressed" from="MarginContainer/HBoxContainer/ButtonRight" to="." method="_on_button_right_pressed"]

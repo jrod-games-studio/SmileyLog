@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://dlbj3ib51y3yv"]
+
+[ext_resource type="Script" uid="uid://bkrgt1hpdyspx" path="res://scenes/ui_scenes/shared/wheel_picker.gd" id="1_yekk8"]
+
+[node name="WheelPicker" type="Control" unique_id=337859708]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+script = ExtResource("1_yekk8")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1773497068]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer" unique_id=1887806264]
+layout_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+scroll_deadzone = 50
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/ScrollContainer" unique_id=1124941004]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+
+[connection signal="scroll_ended" from="PanelContainer/ScrollContainer" to="." method="_on_scroll_container_scroll_ended"]
+[connection signal="scroll_started" from="PanelContainer/ScrollContainer" to="." method="_on_scroll_container_scroll_started"]

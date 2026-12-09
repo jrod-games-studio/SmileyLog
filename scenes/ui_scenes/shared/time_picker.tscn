@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://pxaf1148ege5"]
+
+[ext_resource type="Script" uid="uid://dqcw5lgry11cn" path="res://scenes/ui_scenes/shared/time_picker.gd" id="1_adqm5"]
+[ext_resource type="PackedScene" uid="uid://dlbj3ib51y3yv" path="res://scenes/ui_scenes/shared/wheel_picker.tscn" id="1_qb8tf"]
+
+[node name="TimePicker" type="Control" unique_id=596723361]
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 150.0
+offset_bottom = 100.0
+mouse_filter = 1
+script = ExtResource("1_adqm5")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=337151712]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=1086175576]
+layout_mode = 2
+
+[node name="WheelHH" parent="MarginContainer/HBoxContainer" unique_id=1918944087 instance=ExtResource("1_qb8tf")]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="MarginContainer/HBoxContainer" unique_id=1143621096]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 42
+text = ":"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WheelMM" parent="MarginContainer/HBoxContainer" unique_id=1154740447 instance=ExtResource("1_qb8tf")]
+layout_mode = 2
+size_flags_horizontal = 3

@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://dcwpfdufkrc0c"]
+
+[ext_resource type="Script" uid="uid://bx6ufv5533td0" path="res://scenes/ui_scenes/log/log1/note_overlay.gd" id="1_5pord"]
+[ext_resource type="PackedScene" uid="uid://c1hhr3awb3k2v" path="res://scenes/ui_scenes/shared/button_normal.tscn" id="1_k6iue"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5pord"]
+
+[node name="NoteOverlay" type="Control" unique_id=779030435]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_5pord")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=2018645130]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 874.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 50
+theme_override_constants/margin_bottom = 100
+
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer" unique_id=598280873]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_5pord")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer" unique_id=935611900]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=2056192211]
+custom_minimum_size = Vector2(0, 500)
+layout_mode = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 50
+theme_override_constants/margin_right = 50
+theme_override_constants/margin_bottom = 50
+
+[node name="TextEdit" type="TextEdit" parent="MarginContainer/PanelContainer/VBoxContainer/MarginContainer" unique_id=181425430]
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+wrap_mode = 1
+caret_blink = true
+
+[node name="MarginContainer2" type="MarginContainer" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=1926195037]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/PanelContainer/VBoxContainer/MarginContainer2" unique_id=1340263853]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="ButtonCancel" parent="MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/HBoxContainer" unique_id=1979582152 instance=ExtResource("1_k6iue")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 80
+text = "❌
+"
+
+[node name="Control" type="Control" parent="MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/HBoxContainer" unique_id=87003590]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+
+[node name="ButtonOK" parent="MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/HBoxContainer" unique_id=801315426 instance=ExtResource("1_k6iue")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 80
+text = "✅"
+
+[connection signal="pressed" from="MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/HBoxContainer/ButtonCancel" to="." method="_on_button_cancel_pressed"]
+[connection signal="pressed" from="MarginContainer/PanelContainer/VBoxContainer/MarginContainer2/HBoxContainer/ButtonOK" to="." method="_on_button_ok_pressed"]

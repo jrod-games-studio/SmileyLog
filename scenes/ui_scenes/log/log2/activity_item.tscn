@@ -1,0 +1,65 @@
+[gd_scene load_steps=2 format=3 uid="uid://dgnbsvhc70pha"]
+
+[ext_resource type="Script" uid="uid://dtc0pwh24ych7" path="res://scenes/ui_scenes/log/log2/activity_item.gd" id="1_lo0jb"]
+
+[node name="ActivityItem" type="HBoxContainer"]
+custom_minimum_size = Vector2(0, 100)
+offset_right = 200.0
+offset_bottom = 148.0
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_override_constants/separation = 50
+script = ExtResource("1_lo0jb")
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 2
+
+[node name="ColorPickerButton" type="ColorPickerButton" parent="."]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+color = Color(0.39821112, 0.86023843, 0.77781296, 1)
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = -28
+
+[node name="ColorPart" type="Panel" parent="MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+size_flags_horizontal = 2
+
+[node name="Button" type="Button" parent="MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+mouse_filter = 1
+theme_override_font_sizes/font_size = 42
+
+[node name="LineEdit" type="LineEdit" parent="MarginContainer/HBoxContainer/Button"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 42
+text = "New"
+expand_to_text_length = true
+caret_blink = true
+
+[connection signal="color_changed" from="ColorPickerButton" to="." method="_on_color_picker_button_color_changed"]
+[connection signal="button_down" from="MarginContainer/HBoxContainer/Button" to="." method="_on_button_button_down"]
+[connection signal="pressed" from="MarginContainer/HBoxContainer/Button" to="." method="_on_button_pressed"]
+[connection signal="text_changed" from="MarginContainer/HBoxContainer/Button/LineEdit" to="." method="_on_line_edit_text_changed"]
+[connection signal="text_submitted" from="MarginContainer/HBoxContainer/Button/LineEdit" to="." method="_on_line_edit_text_submitted"]

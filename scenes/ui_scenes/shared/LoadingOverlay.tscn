@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://d37njqlk4x8yp"]
+
+[ext_resource type="Script" uid="uid://2xs7wgdcyijx" path="res://scenes/ui_scenes/shared/loading_overlay.gd" id="1_okhle"]
+
+[node name="LoadingOverlay" type="Control" unique_id=1985115536]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_okhle")
+
+[node name="M" type="MarginContainer" parent="." unique_id=240646019]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="M" unique_id=127140609]
+layout_mode = 2
