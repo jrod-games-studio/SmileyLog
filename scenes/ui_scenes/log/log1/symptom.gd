@@ -464,7 +464,7 @@ func _on_h_slider_drag_ended(value_changed: bool) -> void:
 # decides: mostly vertical movement -> the list scrolls; a clear sideways drag -> the
 # slider follows the finger. A tap alone changes nothing (the number pad is for typing).
 
-const SLIDE_START := 16.0  # px of sideways movement before the slider moves (list scrolls after 24)
+const SLIDE_START := 5.0  # px of sideways movement before the slider moves (list scrolls after 24)
 
 var _touch: Control
 var _t_press := Vector2.ZERO
