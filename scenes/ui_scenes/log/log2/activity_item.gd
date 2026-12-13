@@ -105,8 +105,8 @@ func _on_button_pressed() -> void:
 
 	if card != null and parent == card.all_activities:
 		_move_from_all_to_sel(parent)
-	elif card != null and parent == card.sel_activities:
-		_move_from_sel_to_all(parent)
+	elif card != null and parent == card.sel_activities and card.button_edit.button_pressed:
+		_move_from_sel_to_all(parent)  # entries are removed only while the pencil is on
 	Data.node_log.log2.auto_save()
 
 func _on_button_button_down() -> void:
@@ -121,7 +121,13 @@ func _move_from_all_to_sel(_parent):
 	var copy = load("res://scenes/ui_scenes/log/log2/activity_item.tscn").instantiate()
 	sel.add_child(copy)
 	copy.set_style(id, color, label)
+	copy.set_interactive(true)  # the card is in edit mode
 	_fly_to(copy)
+
+
+## Entries in the time span react to touch only in edit mode, otherwise a swipe over them scrolls the list.
+func set_interactive(on: bool) -> void:
+	button.mouse_filter = Control.MOUSE_FILTER_STOP if on else Control.MOUSE_FILTER_IGNORE
 
 
 ## The activity card (activity.gd) this item sits in.

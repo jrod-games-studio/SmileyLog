@@ -55,7 +55,7 @@ func _set_value_style():
 	var sb := UI.box(Data.color_field, 30)
 	sb.set_content_margin_all(6)
 	value_node.add_theme_stylebox_override("normal", sb)
-	value_node.mouse_filter = Control.MOUSE_FILTER_STOP
+	value_node.mouse_filter = Control.MOUSE_FILTER_PASS  # lets the list scroll when a drag starts here
 	value_node.gui_input.connect(_on_value_gui_input)
 	label.add_theme_color_override("font_color", Data.color_font)
 	label.add_theme_font_size_override("font_size", 48)
@@ -63,9 +63,21 @@ func _set_value_style():
 	button_notes_label.add_theme_color_override("font_color", Data.color_font_dim)
 
 
+var _num_press := Vector2.ZERO
+var _num_dragged := false
+
+## A tap on the number opens the numpad; a drag starting here scrolls the list instead.
 func _on_value_gui_input(ev: InputEvent) -> void:
-	if UI.is_release(ev):
-		NumpadPopup.open(label.text, value, min, max, set_value_from_numpad)
+	if UI.is_press(ev):
+		_num_press = ev.global_position
+		_num_dragged = false
+	elif ev is InputEventMouseMotion and (ev.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+		if ev.global_position.distance_to(_num_press) > 14.0:
+			_num_dragged = true
+	elif UI.is_release(ev):
+		if not _num_dragged:
+			NumpadPopup.open(label.text, value, min, max, set_value_from_numpad)
+		_num_dragged = false
 
 
 ## value_new is the displayed value (not normalized) or null to clear
