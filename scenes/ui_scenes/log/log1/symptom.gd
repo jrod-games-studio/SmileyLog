@@ -153,6 +153,9 @@ func _set_button_style(corner=20, border=8):
 
 
 const GLOW_SIZE := 110  # px; ~1.85 x the bar thickness (60 px), the same ratio as before the bars got thicker
+# The bar is never shorter than this, so the glow at the minimum value does not sit in front of the bar.
+# Grabber is MIN_OFFSET wide (travel shrinks by that), the bar fill is extended by half of it to the right.
+const MIN_OFFSET := 26
 const GLOW_SHIFT := 22  # px the glow sits to the left of the bar end, inside the rounded tip
 static var _glow: Texture2D = null
 
@@ -195,6 +198,7 @@ func _set_slider_style():
 	grabber_area.expand_margin_top = 22  # make slider thicker
 	grabber_area.expand_margin_bottom = 22 # make slider thicker
 	grabber_area.expand_margin_left = 2
+	grabber_area.expand_margin_right = MIN_OFFSET / 2
 	
 	#slider.custom_minimum_size = Vector2(200,100)
 	#slider.size = Vector2(200,10)
@@ -204,7 +208,7 @@ func _set_slider_style():
 	# glow at the tip of the bar, scaled to the bar thickness
 	# The real grabber is a tiny transparent image, so the bar can reach both ends of
 	# the slider; the glow is a separate child that follows the end of the bar.
-	var blank := ImageTexture.create_from_image(Image.create_empty(2, 2, false, Image.FORMAT_RGBA8))
+	var blank := ImageTexture.create_from_image(Image.create_empty(MIN_OFFSET, 2, false, Image.FORMAT_RGBA8))
 	slider.add_theme_icon_override("grabber", blank)
 	slider.add_theme_icon_override("grabber_highlight", blank)
 	if _glow_rect == null:
@@ -227,7 +231,7 @@ func _place_glow() -> void:
 		return
 	var range_v: float = slider.max_value - slider.min_value
 	var ratio: float = 0.0 if range_v <= 0.0 else (slider.value - slider.min_value) / range_v
-	var end_x: float = 1.0 + ratio * (slider.size.x - 2.0)
+	var end_x: float = MIN_OFFSET + ratio * (slider.size.x - MIN_OFFSET)
 	_glow_rect.position = Vector2(end_x - GLOW_SIZE * 0.5 - GLOW_SHIFT, (slider.size.y - GLOW_SIZE) * 0.5)
 
 
@@ -516,7 +520,7 @@ func _slide_to(global_x: float) -> void:
 		gw = g.get_width()
 	var lx: float = global_x - slider.global_position.x
 	var span: float = max(1.0, slider.size.x - gw)
-	var ratio: float = clamp((lx - gw * 0.5) / span, 0.0, 1.0)
+	var ratio: float = clamp((lx - gw) / span, 0.0, 1.0)
 	slider.value = slider.min_value + ratio * (slider.max_value - slider.min_value)
 	if value == null:
 		_on_h_slider_value_changed(slider.value)  # first value: value_changed may not fire for 0
