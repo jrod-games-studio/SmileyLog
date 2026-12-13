@@ -243,7 +243,7 @@ func _share_file(path: String) -> void:
 	if share != null:
 		share.shareFile(path)
 	else:
-		UI.toast(tr("Saved to %s") % path)
+		UI.toast("Saved", path.get_file())
 		OS.shell_show_in_file_manager(path)
 
 
@@ -263,13 +263,13 @@ func _on_save_picked(status: bool, paths: PackedStringArray, _filter: int) -> vo
 		return  # cancelled
 	var f := FileAccess.open(paths[0], FileAccess.WRITE)
 	if f == null:
-		UI.toast("Could not write the file. Please try \"Share backup\" instead.")
+		UI.toast("Could not write the file", "Please try \"Share backup\" instead.", "error")
 		return
 	f.store_string(JSON.stringify(pack_all_days_to_json()))
 	f.close()
 	save_all_files_to_export_folder()  # keep an internal copy too
 	_update_last_backup()
-	UI.toast("Backup saved")
+	UI.toast("Backup saved", paths[0].get_file())
 
 
 # ------------------------------------------------------------------ restore
@@ -283,7 +283,7 @@ func _on_restore_picked(status: bool, paths: PackedStringArray, _filter: int) ->
 		return
 	var f := FileAccess.open(paths[0], FileAccess.READ)
 	if f == null:
-		UI.toast("Could not open this file.")
+		UI.toast("Could not open this file", "", "error")
 		return
 	var parsed = JSON.parse_string(f.get_as_text())
 	f.close()

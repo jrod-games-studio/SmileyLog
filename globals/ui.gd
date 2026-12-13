@@ -360,25 +360,88 @@ static func confirm(title: String, text: String, ok_text: String, on_ok: Callabl
 	v.add_child(h)
 
 
-static func toast(text: String) -> void:
+## Short message card at the bottom: round status badge, title and optional second line.
+## kind: "ok" (check mark), "warn" (!), "error" (cross)
+static func toast(text: String, sub := "", kind := "ok") -> void:
 	if Data.node_main == null:
 		return
-	var p := panel(Data.color_field, 30, 24)
-	var l := label(text, 32)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	p.add_child(l)
+	var badge_col: Color = Data.color_area
+	var glyph := "✓"
+	if kind == "warn":
+		badge_col = Data.color_mid
+		glyph = "!"
+	elif kind == "error":
+		badge_col = Data.color_bad
+		glyph = "✕"
+	var sb := box(Data.color_sep2, 36, 2, Color(badge_col, 0.55))
+	sb.content_margin_left = 22
+	sb.content_margin_right = 36
+	sb.content_margin_top = 20
+	sb.content_margin_bottom = 20
+	sb.shadow_color = Color(0, 0, 0, 0.45)
+	sb.shadow_size = 28
+	sb.shadow_offset = Vector2(0, 8)
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", sb)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := hbox(22)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var badge := PanelContainer.new()
+	var bsb := box(badge_col, 100)
+	bsb.set_content_margin_all(0)
+	badge.add_theme_stylebox_override("panel", bsb)
+	badge.custom_minimum_size = Vector2(64, 64)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var g := label(glyph, 36, Data.color_button_font, HORIZONTAL_ALIGNMENT_CENTER)
+	g.add_theme_font_override("font", bold_font())
+	g.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(g)
+	row.add_child(badge)
+	var col := vbox(4)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := label(TranslationServer.translate(text), 32)
+	l.add_theme_font_override("font", bold_font())
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(l)
+	if sub != "":
+		var sl := dim_label(sub, 26)
+		sl.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(sl)
+	row.add_child(col)
+	p.add_child(row)
+	p.z_index = 200
 	Data.node_main.add_child(p)
-	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	var vs: Vector2 = Data.node_main.get_viewport_rect().size
 	var pw: float = min(900.0, vs.x - 120.0)
 	p.custom_minimum_size.x = pw
-	p.position = Vector2((vs.x - pw) * 0.5, vs.y - 420)
-	var tw := p.create_tween()
-	tw.tween_interval(2.4)
-	tw.tween_property(p, "modulate", Color(1, 1, 1, 0), 0.4)
-	tw.tween_callback(p.queue_free)
+	col.custom_minimum_size.x = pw - 190.0
+	p.size = Vector2(pw, 10)
+	await Data.node_main.get_tree().process_frame
+	if not is_instance_valid(p):
+		return
+	p.reset_size()  # height follows the (wrapped) text
+	var y: float = vs.y - 360.0
+	p.position = Vector2((vs.x - pw) * 0.5, y + 50)
+	p.modulate.a = 0.0
+	var tin := p.create_tween().set_parallel(true)
+	tin.tween_property(p, "position:y", y, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tin.tween_property(p, "modulate:a", 1.0, 0.2)
+	await tin.finished
+	await p.get_tree().create_timer(2.6).timeout
+	if not is_instance_valid(p):
+		return
+	var tout := p.create_tween().set_parallel(true)
+	tout.tween_property(p, "position:y", y + 30, 0.35).set_ease(Tween.EASE_IN)
+	tout.tween_property(p, "modulate:a", 0.0, 0.35)
+	await tout.finished
+	if is_instance_valid(p):
+		p.queue_free()
 
 
 ## --- Picker (replaces OptionButton popups, which are hard to scroll by touch)

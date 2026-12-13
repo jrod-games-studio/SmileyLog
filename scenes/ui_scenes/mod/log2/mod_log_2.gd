@@ -300,7 +300,7 @@ func _edit_activity(id: String) -> void:
 	save.pressed.connect(func():
 		var label := UI.join_label(sym.text, nm.text)
 		if nm.text.strip_edges() == "" and sym.text.strip_edges() == "":
-			UI.toast("Please enter a name")
+			UI.toast("Please enter a name", "", "warn")
 			return
 		var target := id if not is_new else Store.next_id(Data.set2)
 		a["label"] = label
@@ -373,7 +373,7 @@ func _edit_group(gid: String) -> void:
 	save.pressed.connect(func():
 		var name := name_edit.text.strip_edges()
 		if name == "":
-			UI.toast("Please enter a name")
+			UI.toast("Please enter a name", "", "warn")
 			return
 		var g2 := Store.load_groups()
 		if gi < 0:

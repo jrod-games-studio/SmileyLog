@@ -199,12 +199,12 @@ static func _normalized(positive: int) -> bool:
 func _save() -> void:
 	var name := name_edit.text.strip_edges()
 	if name == "" and symbol_edit.text.strip_edges() == "":
-		UI.toast("Please enter a name")
+		UI.toast("Please enter a name", "", "warn")
 		return
 	var mn := int(min_edit.text) if min_edit.text.strip_edges().is_valid_int() else 0
 	var mx := int(max_edit.text) if max_edit.text.strip_edges().is_valid_int() else 10
 	if mx <= mn:
-		UI.toast("The upper limit must be bigger than the lower limit")
+		UI.toast("The upper limit must be bigger than the lower limit", "", "warn")
 		return
 	var old: Dictionary = {} if is_new else Data.set1[id].duplicate()
 	f["label"] = UI.join_label(symbol_edit.text, name)

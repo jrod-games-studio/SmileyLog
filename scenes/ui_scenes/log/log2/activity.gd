@@ -244,7 +244,60 @@ func _on_button_add_pressed() -> void:
 	Data.node_log.log2.auto_save()
 
 
+## First-use pointer: a bouncing arrow with "Tap to start" under the pencil of the first card.
+func show_edit_pointer() -> void:
+	hide_edit_pointer()
+	if Store.read_settings("hints.json").get("edit_pointer", false):
+		return
+	var root := Control.new()
+	root.name = "EditPointer"
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.z_index = 50
+	var arrow := UI.label("▲", 34, Data.color_area, HORIZONTAL_ALIGNMENT_CENTER)
+	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(arrow)
+	var bubble := PanelContainer.new()
+	var sb := UI.box(Data.color_area, 28)
+	sb.content_margin_left = 26
+	sb.content_margin_right = 26
+	sb.content_margin_top = 14
+	sb.content_margin_bottom = 14
+	sb.shadow_color = Color(0, 0, 0, 0.35)
+	sb.shadow_size = 14
+	bubble.add_theme_stylebox_override("panel", sb)
+	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var t := UI.label(tr("Tap to start"), 30, Data.color_button_font)
+	t.add_theme_font_override("font", UI.bold_font())
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bubble.add_child(t)
+	root.add_child(bubble)
+	button_edit.add_child(root)
+	await get_tree().process_frame
+	if not is_instance_valid(root):
+		return
+	var bw: float = bubble.size.x
+	var bx: float = button_edit.size.x - bw + 10.0
+	var base_y: float = button_edit.size.y + 4.0
+	arrow.size = Vector2(60, 44)
+	arrow.position = Vector2(button_edit.size.x * 0.5 - 30.0, base_y)
+	bubble.position = Vector2(bx, base_y + 40.0)
+	var tw := root.create_tween().set_loops()
+	tw.tween_property(root, "position:y", -14.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(root, "position:y", 0.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func hide_edit_pointer() -> void:
+	var n := button_edit.get_node_or_null("EditPointer")
+	if n != null:
+		n.queue_free()
+
+
 func _on_button_edit_toggled(toggled_on: bool) -> void:
+	if toggled_on and button_edit.get_node_or_null("EditPointer") != null:
+		hide_edit_pointer()
+		var seen := Store.read_settings("hints.json")
+		seen["edit_pointer"] = true
+		Data.save_to_file(seen, Data.folder_settings, "hints.json")
 	#Data.node_log.enable_save_button()
 	if toggled_on:
 		_edit_activate(true)
