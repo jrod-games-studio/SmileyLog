@@ -222,6 +222,9 @@ func _edit_activate(flag):
 	time_beg.edit_activate(flag)
 	time_end.edit_activate(flag)
 	if flag:
+		var prev = Data.node_log.log2.node_activity
+		if prev != null and prev != self and is_instance_valid(prev) and prev.button_edit.button_pressed:
+			prev.button_edit.button_pressed = false  # only one card is edited at a time
 		Data.node_log.log2.node_activity = self # Save reference of this (current) activity
 		if not _picker_built:
 			_add_all_activities()  # built only when needed: most cards are never edited

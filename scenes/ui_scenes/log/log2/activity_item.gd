@@ -5,6 +5,8 @@ extends Control
 @onready var button_color = get_node("ColorPickerButton")
 @onready var panel_color = get_node("MarginContainer/HBoxContainer/ColorPart")
 
+const ITEM_SCENE := preload("res://scenes/ui_scenes/log/log2/activity_item.tscn")
+
 var label = ""
 var color = ""
 var id = ""
@@ -103,10 +105,15 @@ func _on_button_pressed() -> void:
 		return
 		
 	var parent = self.get_parent()
+	# The card this item belongs to (not "the card edited last": with several cards
+	# open the global reference can point to another one).
+	var card = _owner_card()
+	if card != null:
+		Data.node_log.log2.node_activity = card
 
-	if parent == Data.node_log.log2.node_activity.all_activities:#parent.name == "AllActivities":
+	if card != null and parent == card.all_activities:
 		_move_from_all_to_sel(parent)
-	if parent == Data.node_log.log2.node_activity.sel_activities:#parent.name == "SelActivity":
+	elif card != null and parent == card.sel_activities:
 		_move_from_sel_to_all(parent)
 	Data.node_log.log2.auto_save()
 
@@ -118,14 +125,74 @@ func _on_button_button_down() -> void:
 ## (e.g. two cigarettes in one hour).
 func _move_from_all_to_sel(_parent):
 	_enable_save_button()
-	var sel = Data.node_log.log2.node_activity.sel_activities
+	var sel = _owner_card().sel_activities
 	var copy = load("res://scenes/ui_scenes/log/log2/activity_item.tscn").instantiate()
 	sel.add_child(copy)
 	copy.set_style(id, color, label)
-	# small feedback on the tapped item
+	_fly_to(copy)
+
+
+## The activity card (activity.gd) this item sits in.
+func _owner_card():
+	var n: Node = get_parent()
+	while n != null:
+		if "sel_activities" in n and "all_activities" in n:
+			return n
+		n = n.get_parent()
+	return null
+
+
+## Feedback for a tap: the item is pushed in like a button and a copy flies up into the
+## time-range card, which may be scrolled out of view (then it flies to the top edge of the list).
+func _fly_to(target: Control) -> void:
+	target.modulate.a = 0.0  # shown when the flying copy arrives
+	# button push
+	pivot_offset = size * 0.5
+	var push := create_tween()
+	push.tween_property(self, "scale", Vector2(0.9, 0.9), 0.07)
+	push.tween_property(self, "scale", Vector2(1, 1), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	var fly := ITEM_SCENE.instantiate()
+	fly.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	get_tree().root.add_child(fly)
+	fly.set_style(id, color, label)
+	for n in [fly.get_node("MarginContainer"), fly.get_node("MarginContainer/HBoxContainer"), fly.get_node("MarginContainer/HBoxContainer/Button"), fly.get_node("MarginContainer/HBoxContainer/ColorPart")]:
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fly.set_process(false)
+	fly.size = size
+	fly.pivot_offset = size * 0.5
+	fly.global_position = global_position
+	fly.z_index = 100
+	await get_tree().process_frame
+	await get_tree().process_frame  # layout of the new entry
+	if not is_instance_valid(target) or not is_instance_valid(fly):
+		if is_instance_valid(fly): fly.queue_free()
+		return
+	var dest: Vector2 = target.global_position
+	var view: Rect2 = get_viewport().get_visible_rect()
+	var sc = Data.node_log.log2.get_node_or_null("MarginContainer/ScrollContainer")
+	var top: float = sc.global_position.y if sc != null else 0.0
+	var bottom: float = sc.global_position.y + sc.size.y if sc != null else view.size.y
+	var arrives := true
+	if dest.y < top or dest.y > bottom - 40:
+		dest.y = top + 8  # card is out of view: fly to the top edge
+		arrives = false
 	var tw := create_tween()
-	tw.tween_property(self, "modulate", Color(1.3, 1.3, 1.3), 0.08)
-	tw.tween_property(self, "modulate", Color(1, 1, 1), 0.15)
+	tw.set_parallel(true)
+	tw.tween_property(fly, "global_position", dest, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(fly, "scale", Vector2(0.8, 0.8) if not arrives else Vector2(1, 1), 0.45)
+	if not arrives:
+		tw.tween_property(fly, "modulate:a", 0.0, 0.2).set_delay(0.3)
+	await tw.finished
+	if is_instance_valid(target):
+		target.modulate.a = 1.0
+		if arrives:
+			target.pivot_offset = target.size * 0.5
+			var pop := target.create_tween()
+			pop.tween_property(target, "scale", Vector2(1.08, 1.08), 0.07)
+			pop.tween_property(target, "scale", Vector2(1, 1), 0.1)
+	if is_instance_valid(fly):
+		fly.queue_free()
 
 
 ## Tapping an entry in the time span removes just this one entry
