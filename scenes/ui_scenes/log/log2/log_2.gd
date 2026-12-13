@@ -151,49 +151,34 @@ func _add_scroll_spacer():
 	pad_scroll.set_meta("is_padding", false)
 	list_node.add_child(pad_scroll)	
 
-func add_new_item(idx_new, activity):
-	
-	# get times from previous activity
-	#var from_hh = activity.time_beg.get_hh()
-	#var from_mm = activity.time_beg.get_mm()
-	var to_hh = activity.time_end.get_hh()
-	var to_mm = activity.time_end.get_mm()
-	
-	# create and add new activity
+## Adds a card right after `activity` (the card whose plus was pressed).
+## Start = end of that card; end = start of the next card. Without a next card:
+## the current time (today) or the start time (other days).
+func add_new_item(_idx_new, activity):
+	activity.update_times()
+	var from_hh: String = activity.time_end.get_hh()
+	var from_mm: String = activity.time_end.get_mm()
+	var from_min := int(from_hh) * 60 + int(from_mm)
+
+	var to_min := from_min
+	var cards := _cards()
+	var pos := cards.find(activity)
+	if pos >= 0 and pos + 1 < cards.size():
+		var nxt = cards[pos + 1]
+		nxt.update_times()
+		to_min = int(nxt.time_beg.get_hh()) * 60 + int(nxt.time_beg.get_mm())
+	elif Data.is_today():
+		Data.update_time()
+		to_min = int(Data.hour) * 60 + int(Data.minute)
+	to_min = max(to_min, from_min)  # never before the start
+
 	var new_item = ITEM.instantiate()
-	#list_node.add_child(new_item)
-	#list_node.move_child(new_item, idx_new+2)
 	new_item.set_meta("is_padding_scroll", false)
 	new_item.set_meta("is_padding", false)
-	list_node.add_child(new_item, true) # add at the end
-	
-	# autofill times
-	var to_hh_new = ""
-	var to_mm_new = ""
-	if Data.is_today():
-		Data.update_time()
-		to_hh_new = Data.hour
-		to_mm_new = Data.minute
-	else:
-		to_hh_new = to_hh
-		to_mm_new = to_mm
-	# check if to time is bigger than from time
-	#if int(to_hh_new) == int(to_hh):
-	#	if int(to_mm_new) <= int(to_mm):
-	#		pass
-	#elif int(to_hh_new) < int(to_hh):
-	#	to_hh_new = "00"
-	#	to_mm_new = "00"
-	new_item.set_times(to_hh, to_mm, to_hh_new, to_mm_new)
-	
+	list_node.add_child(new_item, true)
+	list_node.move_child(new_item, activity.get_index() + 1)
+	new_item.set_times(from_hh, from_mm, "%02d" % (to_min / 60), "%02d" % (to_min % 60))
 	_add_scroll_spacer()
-	
-	# update the index position of the "activity" objects
-	if false: # TODO
-		for child in list_node.get_children():
-			if child.get_meta("is_padding", false):
-				await child.ready
-				child.set_idx(child.get_index())
 
 
 ##########################################
