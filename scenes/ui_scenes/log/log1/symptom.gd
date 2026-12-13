@@ -57,10 +57,31 @@ func _set_value_style():
 	value_node.add_theme_stylebox_override("normal", sb)
 	value_node.mouse_filter = Control.MOUSE_FILTER_PASS  # lets the list scroll when a drag starts here
 	value_node.gui_input.connect(_on_value_gui_input)
+	# the note button gets taps through its parent, so a drag starting on it scrolls the list
+	button_notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var notes_hit: Control = button_notes.get_parent()
+	notes_hit.mouse_filter = Control.MOUSE_FILTER_PASS
+	notes_hit.gui_input.connect(_on_notes_gui_input)
 	label.add_theme_color_override("font_color", Data.color_font)
 	label.add_theme_font_size_override("font_size", 48)
 	label.add_theme_font_override("font", UI.medium_font())
 	button_notes_label.add_theme_color_override("font_color", Data.color_font_dim)
+
+
+var _notes_press := Vector2.ZERO
+var _notes_dragged := false
+
+func _on_notes_gui_input(ev: InputEvent) -> void:
+	if UI.is_press(ev):
+		_notes_press = ev.global_position
+		_notes_dragged = false
+	elif ev is InputEventMouseMotion and (ev.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+		if ev.global_position.distance_to(_notes_press) > 14.0:
+			_notes_dragged = true
+	elif UI.is_release(ev):
+		if not _notes_dragged:
+			button_notes.button_pressed = not button_notes.button_pressed
+		_notes_dragged = false
 
 
 var _num_press := Vector2.ZERO
