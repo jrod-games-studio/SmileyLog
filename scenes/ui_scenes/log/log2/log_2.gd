@@ -100,10 +100,21 @@ func _build_items_async(cards: Array = []) -> void:
 	_add_scroll_spacer()
 	list_node.queue_sort()
 	is_building = false
+	_update_edit_pointer()
 	if _rebuild_pending:
 		_rebuild_pending = false
 		load_data(Data.year_month_day)
 		_init_list()
+
+
+## First-use pointer only on the first card
+func _update_edit_pointer() -> void:
+	var cards := _cards()
+	for i in cards.size():
+		if i == 0:
+			cards[i].show_edit_pointer()
+		else:
+			cards[i].hide_edit_pointer()
 
 
 func _split_time(hhmm_hhmm: String) -> Array:

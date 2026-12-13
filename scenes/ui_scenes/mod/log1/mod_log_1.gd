@@ -198,7 +198,7 @@ func _edit_group(gid: String) -> void:
 	save.pressed.connect(func():
 		var name := name_edit.text.strip_edges()
 		if name == "":
-			UI.toast("Please enter a name")
+			UI.toast("Please enter a name", "", "warn")
 			return
 		var g2 := Store.load_groups()
 		if gi < 0:
