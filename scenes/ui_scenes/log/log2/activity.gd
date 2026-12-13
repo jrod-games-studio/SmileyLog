@@ -174,11 +174,6 @@ func _add_all_activities():
 	link.custom_minimum_size = Vector2(UI.view_width() - 180.0, 0)
 	all_activities.add_child(link)
 
-	# add one that can be edited:
-	var a_edit = ITEM_SCENE.instantiate()
-	all_activities.add_child(a_edit)
-	a_edit.set_as_new()
-
 	# Suggestions first (most used in the last 30 days), then by user group.
 	# Hidden activities are not offered (their past data stays untouched).
 	var visible_ids = Store.set2_ids(Data.set2, false)
