@@ -169,10 +169,7 @@ static func _glow_texture() -> Texture2D:
 			img.decompress()
 		img.convert(Image.FORMAT_RGBA8)
 		img.resize(GLOW_SIZE, GLOW_SIZE, Image.INTERPOLATE_CUBIC)
-		var wide := Image.create_empty(GLOW_SIZE + 2 * GLOW_SHIFT, GLOW_SIZE, false, Image.FORMAT_RGBA8)
-		wide.fill(Color(1, 1, 1, 0))
-		wide.blit_rect(img, Rect2i(0, 0, GLOW_SIZE, GLOW_SIZE), Vector2i(0, 0))
-		_glow = ImageTexture.create_from_image(wide)
+		_glow = ImageTexture.create_from_image(img)
 	return _glow
 
 
@@ -205,9 +202,33 @@ func _set_slider_style():
 	slider.add_theme_stylebox_override("grabber_area", grabber_area)
 	slider.add_theme_stylebox_override("grabber_area_highlight", grabber_area)
 	# glow at the tip of the bar, scaled to the bar thickness
-	var glow := _glow_texture()
-	slider.add_theme_icon_override("grabber", glow)
-	slider.add_theme_icon_override("grabber_highlight", glow)
+	# The real grabber is a tiny transparent image, so the bar can reach both ends of
+	# the slider; the glow is a separate child that follows the end of the bar.
+	var blank := ImageTexture.create_from_image(Image.create_empty(2, 2, false, Image.FORMAT_RGBA8))
+	slider.add_theme_icon_override("grabber", blank)
+	slider.add_theme_icon_override("grabber_highlight", blank)
+	if _glow_rect == null:
+		_glow_rect = TextureRect.new()
+		_glow_rect.texture = _glow_texture()
+		_glow_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_glow_rect.size = Vector2(GLOW_SIZE, GLOW_SIZE)
+		slider.add_child(_glow_rect)
+		slider.value_changed.connect(func(_v): _place_glow())
+		slider.resized.connect(_place_glow)
+		slider.changed.connect(_place_glow)
+		slider.draw.connect(_place_glow)  # also runs when the value is set with signals blocked
+	_place_glow()
+
+
+var _glow_rect: TextureRect = null
+
+func _place_glow() -> void:
+	if _glow_rect == null:
+		return
+	var range_v: float = slider.max_value - slider.min_value
+	var ratio: float = 0.0 if range_v <= 0.0 else (slider.value - slider.min_value) / range_v
+	var end_x: float = 1.0 + ratio * (slider.size.x - 2.0)
+	_glow_rect.position = Vector2(end_x - GLOW_SIZE * 0.5 - GLOW_SHIFT, (slider.size.y - GLOW_SIZE) * 0.5)
 
 
 func set_symptom(id_new, label_text, min_value, max_value, positive_new, value_new, note_new, flag_text):
