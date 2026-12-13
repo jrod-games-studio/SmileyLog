@@ -144,10 +144,9 @@ func _add_scroll_spacer():
 			list_node.remove_child(child)
 			child.queue_free()
 	
-	# bottom area: "Edit activities" link + a spacer to scroll items up
+	# bottom area: a spacer to scroll items up
 	var pad_scroll = VBoxContainer.new()
 	pad_scroll.custom_minimum_size.y = 800
-	pad_scroll.add_child(UI.edit_link("Edit activities", func(): Data.node_main._on_button_mod_pressed()))
 	pad_scroll.set_meta("is_padding_scroll", true)
 	pad_scroll.set_meta("is_padding", false)
 	list_node.add_child(pad_scroll)	

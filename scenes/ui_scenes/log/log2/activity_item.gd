@@ -19,15 +19,7 @@ var cnt = 0
 func _ready() -> void:
 	_edit_activate(false)
 
-func _process(delta: float):
-	if flag_is_pressed:
-		cnt += delta
-		if cnt >= 1:
-			cnt = 0
-			flag_is_pressed = false
-			_edit_activate(true)
-	else:
-		cnt = 0
+# Existing activities are changed only in Setup (no long-press editing here).
 
 func set_style(id_new: String, color_new: Color, label_new: String):
 
