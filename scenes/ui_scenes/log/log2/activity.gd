@@ -160,6 +160,7 @@ func add_sel_activities(a_ids: Array):
 		var color = Color(Data.set2[str(a_id)].color)
 		sel_activities.add_child(a_new)
 		a_new.set_style(str(a_id), color, label)
+		a_new.set_interactive(button_edit.button_pressed)
 
 
 var _picker_built := false
@@ -221,6 +222,9 @@ func set_idx(idx_new=0):
 func _edit_activate(flag):
 	time_beg.edit_activate(flag)
 	time_end.edit_activate(flag)
+	for it in sel_activities.get_children():
+		if it.has_method("set_interactive"):
+			it.set_interactive(flag)
 	if flag:
 		var prev = Data.node_log.log2.node_activity
 		if prev != null and prev != self and is_instance_valid(prev) and prev.button_edit.button_pressed:
