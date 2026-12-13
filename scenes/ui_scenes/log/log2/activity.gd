@@ -169,6 +169,11 @@ const ITEM_SCENE := preload("res://scenes/ui_scenes/log/log2/activity_item.tscn"
 func _add_all_activities():
 	_picker_built = true
 	
+	# link to Setup, on its own line at the top of the picker (only visible while editing a card)
+	var link := UI.edit_link("Edit activities", func(): Data.node_main._on_button_mod_pressed())
+	link.custom_minimum_size = Vector2(UI.view_width() - 180.0, 0)
+	all_activities.add_child(link)
+
 	# add one that can be edited:
 	var a_edit = ITEM_SCENE.instantiate()
 	all_activities.add_child(a_edit)
