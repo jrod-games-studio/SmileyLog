@@ -149,8 +149,11 @@ func _fly_to(target: Control) -> void:
 	# button push
 	pivot_offset = size * 0.5
 	var push := create_tween()
-	push.tween_property(self, "scale", Vector2(0.9, 0.9), 0.07)
-	push.tween_property(self, "scale", Vector2(1, 1), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	push.tween_property(self, "scale", Vector2(1.18, 1.18), 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	push.tween_property(self, "scale", Vector2(1, 1), 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await push.finished  # the flight starts when the item is back at its normal size
+	if not is_instance_valid(target):
+		return
 
 	var fly := ITEM_SCENE.instantiate()
 	fly.mouse_filter = Control.MOUSE_FILTER_IGNORE
