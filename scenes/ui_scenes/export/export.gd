@@ -20,6 +20,7 @@ const DONATION_URL := "https://www.paypal.com/donate/?hosted_button_id=CA42TDRX3
 const HOMEPAGE_URL := "https://jrod-games-studio.github.io/SmileyLog/"
 ## Donation page with PayPal, GitHub Sponsors and Liberapay (only used by the F-Droid build)
 const FEEDBACK_URL := "https://jrod-games-studio.github.io/SmileyLog/feedback.html"
+const PRIVACY_URL := "https://jrod-games-studio.github.io/SmileyLog/privacy.html"
 const SUPPORT_URL := "https://jrod-games-studio.github.io/SmileyLog/support.html"
 
 
@@ -89,11 +90,13 @@ func _build() -> void:
 		_action(d, "heart", "❤️", "Donate", "PayPal, GitHub Sponsors or Liberapay", func(): OS.shell_open(SUPPORT_URL))
 		_action(d, "chat", "💬", "Feedback & bug reports", "Report a bug or suggest a feature", func(): OS.shell_open(FEEDBACK_URL))
 		_action(d, "license", "📜", "Open-source licenses", "Software used in this app", func(): LicensesView.open())
+		_action(d, "lock", "🔒", "Privacy policy", PRIVACY_URL.replace("https://", ""), func(): OS.shell_open(PRIVACY_URL))
 	else:
 		var d := _section(v, "About", "This app is free, has no ads and no tracking. News, source code and contact are on the project website.")
 		_action(d, "globe", "🌐", "Project website", HOMEPAGE_URL.replace("https://", ""), func(): OS.shell_open(HOMEPAGE_URL))
 		_action(d, "chat", "💬", "Feedback & bug reports", "Report a bug or suggest a feature", func(): OS.shell_open(FEEDBACK_URL))
 		_action(d, "license", "📜", "Open-source licenses", "Software used in this app", func(): LicensesView.open())
+		_action(d, "lock", "🔒", "Privacy policy", PRIVACY_URL.replace("https://", ""), func(): OS.shell_open(PRIVACY_URL))
 
 	var priv := UI.dim_label("Your data is stored only on this phone unless you share or save a backup.", 26)
 	priv.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
