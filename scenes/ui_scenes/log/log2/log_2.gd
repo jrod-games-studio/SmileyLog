@@ -320,3 +320,4 @@ func save_set2():
 		return
 
 	Data.save_to_file(Data.set2, folder_new, filename_new)
+	# (the pickers of the cards notice a changed activity list themselves when they are opened)

@@ -143,34 +143,46 @@ func _owner_card():
 ## Feedback for a tap: the item is pushed in like a button and a copy flies up into the
 ## time-range card, which may be scrolled out of view (then it flies to the top edge of the list).
 func _fly_to(target: Control) -> void:
+	# Everything below must not depend on this picker item staying alive (it is freed when the
+	# picker is rebuilt, e.g. by a save): otherwise the new entry would stay invisible.
+	var tree := get_tree()
+	var src_pos := global_position
+	var src_size := size
+	var src_id = id
+	var src_color = color
+	var src_label = label
 	target.modulate.a = 0.0  # shown when the flying copy arrives
+	tree.create_timer(1.6).timeout.connect(func():  # safety net
+		if is_instance_valid(target):
+			target.modulate.a = 1.0)
 	# button push
 	pivot_offset = size * 0.5
 	var push := create_tween()
 	push.tween_property(self, "scale", Vector2(1.18, 1.18), 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	push.tween_property(self, "scale", Vector2(1, 1), 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await push.finished  # the flight starts when the item is back at its normal size
+	await tree.create_timer(0.22).timeout  # the flight starts when the item is back at its normal size
 	if not is_instance_valid(target):
 		return
 
 	var fly := ITEM_SCENE.instantiate()
 	fly.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	get_tree().root.add_child(fly)
-	fly.set_style(id, color, label)
+	tree.root.add_child(fly)
+	fly.set_style(src_id, src_color, src_label)
 	for n in [fly.get_node("MarginContainer"), fly.get_node("MarginContainer/HBoxContainer"), fly.get_node("MarginContainer/HBoxContainer/Button"), fly.get_node("MarginContainer/HBoxContainer/ColorPart")]:
 		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fly.set_process(false)
-	fly.size = size
-	fly.pivot_offset = size * 0.5
-	fly.global_position = global_position
+	fly.size = src_size
+	fly.pivot_offset = src_size * 0.5
+	fly.global_position = src_pos
 	fly.z_index = 100
-	await get_tree().process_frame
-	await get_tree().process_frame  # layout of the new entry
+	await tree.process_frame
+	await tree.process_frame  # layout of the new entry
 	if not is_instance_valid(target) or not is_instance_valid(fly):
 		if is_instance_valid(fly): fly.queue_free()
+		if is_instance_valid(target): target.modulate.a = 1.0
 		return
 	var dest: Vector2 = target.global_position
-	var view: Rect2 = get_viewport().get_visible_rect()
+	var view: Rect2 = target.get_viewport().get_visible_rect()
 	var sc = Data.node_log.log2.get_node_or_null("MarginContainer/ScrollContainer")
 	var top: float = sc.global_position.y if sc != null else 0.0
 	var bottom: float = sc.global_position.y + sc.size.y if sc != null else view.size.y
@@ -178,13 +190,13 @@ func _fly_to(target: Control) -> void:
 	if dest.y < top or dest.y > bottom - 40:
 		dest.y = top + 8  # card is out of view: fly to the top edge
 		arrives = false
-	var tw := create_tween()
+	var tw := fly.create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(fly, "global_position", dest, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(fly, "scale", Vector2(0.8, 0.8) if not arrives else Vector2(1, 1), 0.45)
 	if not arrives:
 		tw.tween_property(fly, "modulate:a", 0.0, 0.2).set_delay(0.3)
-	await tw.finished
+	await tree.create_timer(0.47).timeout
 	if is_instance_valid(target):
 		target.modulate.a = 1.0
 		if arrives:
