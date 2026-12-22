@@ -164,11 +164,29 @@ func add_sel_activities(a_ids: Array):
 
 
 var _picker_built := false
+var _picker_sig := 0
+
+
+## Fingerprint of everything the picker shows (activities and groups).
+func _picker_signature() -> int:
+	return (str(Data.set2) + str(Store.load_groups())).hash()
+
+
+## Drops the built activity picker (e.g. after the activity list changed in Setup);
+## it is built again the next time the card is edited.
+func invalidate_picker() -> void:
+	if not _picker_built:
+		return
+	_picker_built = false
+	for c in all_activities.get_children():
+		all_activities.remove_child(c)
+		c.queue_free()
 const ITEM_SCENE := preload("res://scenes/ui_scenes/log/log2/activity_item.tscn")
 
 
 func _add_all_activities():
 	_picker_built = true
+	_picker_sig = _picker_signature()
 	
 	# link to Setup, on its own line at the top of the picker (only visible while editing a card)
 	var link := UI.edit_link("Edit activities", func(): Data.node_main._on_button_mod_pressed())
@@ -230,6 +248,8 @@ func _edit_activate(flag):
 		if prev != null and prev != self and is_instance_valid(prev) and prev.button_edit.button_pressed:
 			prev.button_edit.button_pressed = false  # only one card is edited at a time
 		Data.node_log.log2.node_activity = self # Save reference of this (current) activity
+		if _picker_built and _picker_sig != _picker_signature():
+			invalidate_picker()  # activities or groups were changed in Setup in the meantime
 		if not _picker_built:
 			_add_all_activities()  # built only when needed: most cards are never edited
 		all_activities_parent.show()
