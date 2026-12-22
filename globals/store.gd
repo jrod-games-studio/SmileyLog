@@ -192,12 +192,20 @@ static func store_value(feature: Dictionary, shown):
 	return float(shown)
 
 
-static func format_value(x) -> String:
+## Up to 2 decimals, trailing zeros removed ("6", "6.5", "6.25"); with the decimal comma in German
+## unless `localized` is false (CSV export keeps the dot).
+static func format_value(x, localized := true) -> String:
 	if x == null:
 		return "–"
-	if abs(x - round(x)) < 0.05:
-		return str(int(round(x)))
-	return "%.1f" % x
+	var r: float = round(float(x) * 100.0) / 100.0
+	if abs(r - round(r)) < 0.001:
+		return str(int(round(r)))
+	var s := "%.2f" % r
+	if s.ends_with("0"):
+		s = s.left(-1)
+	if localized and TranslationServer.get_locale().begins_with("de"):
+		s = s.replace(".", ",")
+	return s
 
 
 # ---------------------------------------------------------------- log2 spans

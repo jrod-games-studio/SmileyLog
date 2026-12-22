@@ -276,6 +276,7 @@ func set_symptom(id_new, label_text, min_value, max_value, positive_new, value_n
 	label.text = label_text
 	slider.set_block_signals(true)
 	slider.min_value = min_value
+	slider.step = 0.01  # values typed on the numpad may have 2 decimals; sliding itself snaps to whole numbers
 	slider.max_value = max_value
 	slider.set_block_signals(false)
 	text_node.text = note_new
@@ -554,7 +555,7 @@ func _slide_to(global_x: float) -> void:
 	var lx: float = global_x - slider.global_position.x
 	var span: float = max(1.0, slider.size.x - gw)
 	var ratio: float = clamp((lx - gw) / span, 0.0, 1.0)
-	slider.value = slider.min_value + ratio * (slider.max_value - slider.min_value)
+	slider.value = slider.min_value + round(ratio * (slider.max_value - slider.min_value))
 	if value == null:
 		_on_h_slider_value_changed(slider.value)  # first value: value_changed may not fire for 0
 
