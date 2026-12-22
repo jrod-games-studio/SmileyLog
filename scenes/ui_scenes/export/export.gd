@@ -410,7 +410,7 @@ static func build_csv_daily(sep := ";") -> String:
 			if typeof(e) == TYPE_DICTIONARY:
 				v = Store.display_value(set1[id], e.get("v"))
 				n = str(e.get("n", ""))
-			row.append("" if v == null else Store.format_value(v))
+			row.append("" if v == null else Store.format_value(v, false))
 			row.append(_csv_escape(n, sep))
 		lines.append(sep.join(row))
 	return "\n".join(lines) + "\n"

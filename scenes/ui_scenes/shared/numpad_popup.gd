@@ -7,6 +7,7 @@ var value = null
 var min_v := 0.0
 var max_v := 10.0
 var fresh := true  # next digit replaces the display instead of appending
+var buf := ""      # digits typed so far, with "." as decimal point (max 2 decimals)
 var display: Label
 var content: VBoxContainer
 var cb: Callable
@@ -48,11 +49,11 @@ func _build(title: String) -> void:
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 18)
 	grid.add_theme_constant_override("v_separation", 18)
-	for k in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "⌫"]:
+	for k in ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"]:
 		var b: Button
-		if k == "clear":
-			b = UI.button("Clear", "chip", 34, Vector2(0, 140))
-			b.pressed.connect(_clear)
+		if k == ".":
+			b = UI.button(_sep(), "field", 54, Vector2(0, 140))
+			b.pressed.connect(_decimal)
 		elif k == "⌫":
 			b = UI.button("⌫", "chip", 44, Vector2(0, 140))
 			UI.set_button_icon(b, "backspace", "⌫", 60, Data.color_font_dim)
@@ -64,30 +65,68 @@ func _build(title: String) -> void:
 		grid.add_child(b)
 	content.add_child(grid)
 
+	var bottom := UI.hbox(18)
+	var clear_b := UI.button("Clear", "chip", 34, Vector2(260, 140))
+	clear_b.pressed.connect(_clear)
+	bottom.add_child(clear_b)
 	var ok := UI.button("Done", "accent", 42, Vector2(0, 140))
+	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ok.pressed.connect(_done)
-	content.add_child(ok)
+	bottom.add_child(ok)
+	content.add_child(bottom)
 	_refresh()
 
 
+func _sep() -> String:
+	return "," if TranslationServer.get_locale().begins_with("de") else "."
+
+
 func _refresh() -> void:
-	display.text = "–" if value == null else Store.format_value(value)
+	if value == null:
+		display.text = "–"
+	elif buf != "":
+		display.text = buf.replace(".", _sep())  # shows what is being typed, e.g. "3,"
+	else:
+		display.text = Store.format_value(value)
 
 
 func _step(d: int) -> void:
 	var v := min_v if value == null else float(value)
-	value = clamp(round(v) + d, min_v, max_v)
+	value = clamp(round(v * 100.0) / 100.0 + d, min_v, max_v)
+	buf = ""
 	fresh = true
 	_refresh()
 
 
 func _digit(d: int) -> void:
-	var candidate := float(d)
-	if not fresh and value != null:
-		candidate = round(float(value)) * 10 + d
-		if candidate > max_v:
-			candidate = float(d)  # would overflow -> start a new number
-	value = clamp(candidate, min_v, max_v)
+	var nb := str(d)
+	if not fresh and buf != "":
+		if buf == "0":
+			nb = str(d)  # no leading zero
+		else:
+			nb = buf + str(d)
+		var dot := nb.find(".")
+		if dot >= 0 and nb.length() - dot - 1 > 2:
+			return  # at most 2 decimals
+		if float(nb) > max_v:
+			if dot >= 0:
+				return
+			nb = str(d)  # would overflow -> start a new number
+	elif not fresh and value != null:
+		# continue from a value set by the slider/steps: start a new number
+		nb = str(d)
+	buf = nb
+	value = clamp(float(buf), min_v, max_v)
+	fresh = false
+	_refresh()
+
+
+func _decimal() -> void:
+	if fresh or buf == "":
+		buf = "0."
+	elif buf.find(".") < 0:
+		buf += "."
+	value = clamp(float(buf), min_v, max_v)
 	fresh = false
 	_refresh()
 
@@ -95,14 +134,21 @@ func _digit(d: int) -> void:
 func _backspace() -> void:
 	if value == null:
 		return
-	var v := int(round(float(value))) / 10
-	value = clamp(float(v), min_v, max_v)
+	if buf == "":
+		buf = Store.format_value(value, false)
+	buf = buf.left(-1)
+	if buf == "" or buf == "-":
+		buf = ""
+		value = clamp(0.0, min_v, max_v)
+	else:
+		value = clamp(float(buf), min_v, max_v)
 	fresh = false
 	_refresh()
 
 
 func _clear() -> void:
 	value = null
+	buf = ""
 	fresh = true
 	_refresh()
 
