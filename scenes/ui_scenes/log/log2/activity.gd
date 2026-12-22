@@ -203,7 +203,7 @@ func _add_all_activities():
 	var groups = Store.load_groups().log2
 	var sections = []
 	if recent.size() > 0 and visible_ids.size() > 8:
-		sections.append(["Frequently used", recent])
+		sections.append(["Frequently used", recent, ""])
 	else:
 		recent = []  # few activities: no extra section needed
 	var gids = []
@@ -213,24 +213,75 @@ func _add_all_activities():
 	for g in groups:
 		var ids = visible_ids.filter(func(i): return str(Data.set2[i].get("group", "")) == g.id and not (i in recent))
 		if ids.size() > 0:
-			sections.append([g.name, ids])
+			sections.append([g.name, ids, g.id])
 	for i in visible_ids:
 		if not (i in recent) and not (str(Data.set2[i].get("group", "")) in gids):
 			rest.append(i)
 	if rest.size() > 0:
-		sections.append(["Other" if sections.size() > 0 else "", rest])
+		sections.append(["Other" if sections.size() > 0 else "", rest, ""])
+	var collapsed_ids := {}
+	for g in groups:
+		if g.get("collapsed", false):
+			collapsed_ids[g.id] = true
 	for sec in sections:
+		var gid: String = sec[2] if sec.size() > 2 else ""
+		var is_collapsed: bool = gid != "" and collapsed_ids.has(gid)
 		if sec[0] != "":
-			var h = UI.label(sec[0], 30, Data.color_font_dim)
-			h.custom_minimum_size = Vector2(UI.view_width() - 180.0, 70)  # full line: starts a new row
-			h.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-			all_activities.add_child(h)
+			if gid != "":
+				all_activities.add_child(_make_group_header(sec[0], gid, is_collapsed))
+			else:
+				var h = UI.label(sec[0], 30, Data.color_font_dim)
+				h.custom_minimum_size = Vector2(UI.view_width() - 180.0, 70)  # full line: starts a new row
+				h.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+				all_activities.add_child(h)
 		for ac in sec[1]:
 			var a_new = ITEM_SCENE.instantiate()
 			var label = Data.set2[str(ac)].label
 			var color = Color(Data.set2[str(ac)].color)
 			all_activities.add_child(a_new)
 			a_new.set_style(str(ac), color, label)
+			if gid != "":
+				a_new.set_meta("group", gid)
+				a_new.visible = not is_collapsed
+
+
+## Group title in the picker: tap to fold / unfold the group (state is shared with Setup and saved).
+func _make_group_header(title: String, gid: String, collapsed: bool) -> Control:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.flat = true
+	b.custom_minimum_size = Vector2(UI.view_width() - 180.0, 70)  # full line: starts a new row
+	UI.style_button(b, "ghost", 30)
+	var h := UI.hbox(14)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.full_rect(h)
+	var arrow := UI.label("▸" if collapsed else "▾", 34, Data.color_area)
+	var name_l := UI.label(title, 30, Data.color_font_dim)
+	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	for c in [arrow, name_l]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(arrow)
+	h.add_child(name_l)
+	b.add_child(h)
+	b.pressed.connect(func(): _toggle_group(gid, arrow))
+	return b
+
+
+func _toggle_group(gid: String, arrow: Label) -> void:
+	var g = Store.load_groups()
+	var now_collapsed := false
+	for grp in g.log2:
+		if grp.id == gid:
+			grp["collapsed"] = not grp.get("collapsed", false)
+			now_collapsed = grp.collapsed
+	Store.save_groups(g)
+	arrow.text = "▸" if now_collapsed else "▾"
+	for c in all_activities.get_children():
+		if c.get_meta("group", "") == gid:
+			c.visible = not now_collapsed
+	_picker_sig = _picker_signature()  # this picker is already up to date; other cards rebuild when opened
 
 
 func set_idx(idx_new=0):
