@@ -18,6 +18,10 @@ extends VBoxContainer
 
 var idx = 0
 var time = "hhmm-hhmm"
+var note := ""  # optional note of this time span
+var note_row: Button
+var note_icon: Control
+var note_label: Label
 
 
 # Called when the node enters the scene tree for the first time.
@@ -38,11 +42,60 @@ func _ready() -> void:
 	_fit_width()
 	_set_style()
 	_set_style_buttons()
+	_build_note_row()
 	_edit_activate(false)  # the activity picker is built on first use (see _edit_activate)
 
 
 ## With a large text size the screen is narrower in UI pixels: make the time wheels
 ## and the gaps between them smaller so the row (and the pencil) still fits.
+## Row under the activities: shows the note (always, if there is one) or "Add note" (while editing).
+func _build_note_row() -> void:
+	note_row = Button.new()
+	note_row.focus_mode = Control.FOCUS_NONE
+	note_row.flat = true
+	UI.style_button(note_row, "ghost", 30)
+	var h := UI.hbox(14)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ic := UI.icon("note_add", "📝", 44, Data.color_font_dim)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note_icon = ic
+	note_label = UI.label("", 30, Data.color_font_dim)
+	note_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_label.max_lines_visible = 3
+	note_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	note_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(ic)
+	h.add_child(note_label)
+	note_row.add_child(h)
+	UI.full_rect(h)
+	note_row.pressed.connect(func(): SpanNoteEditor.open(self))
+	var vb: Node = get_node("M/VBoxContainer/PanelContainer/VBoxContainer/M/VB")
+	vb.add_child(note_row)
+	_update_note_row()
+
+
+func set_note(text: String) -> void:
+	note = text.strip_edges(false, true)
+	_update_note_row()
+
+
+func _update_note_row() -> void:
+	if note_row == null:
+		return
+	var editing: bool = button_edit.button_pressed
+	note_row.visible = note != "" or editing
+	if note != "":
+		note_label.text = note
+		note_label.add_theme_color_override("font_color", Data.color_font)
+		note_row.custom_minimum_size.y = 0
+	else:
+		note_label.text = tr("Add note")
+		note_label.add_theme_color_override("font_color", Data.color_font_dim)
+		note_row.custom_minimum_size.y = 80
+
+
 func _fit_width() -> void:
 	var row := get_node("M/VBoxContainer/PanelContainer/VBoxContainer/M/VB/HBoxContainer")
 	var picker_w: float = clamp((UI.view_width() - 420.0) / 2.0, 220.0, 300.0)
@@ -140,10 +193,11 @@ func set_times(from_hour_new="00", from_minute_new="00", to_hour_new="00", to_mi
 
 
 ## Reuse this card for another day: new times and activities, edit mode closed
-func reuse(from_hh: String, from_mm: String, to_hh: String, to_mm: String, a_ids: Array) -> void:
+func reuse(from_hh: String, from_mm: String, to_hh: String, to_mm: String, a_ids: Array, note_text := "") -> void:
 	if button_edit.button_pressed:
 		button_edit.set_pressed_no_signal(false)
 		_edit_activate(false)
+	set_note(note_text)
 	for c in sel_activities.get_children():
 		sel_activities.remove_child(c)
 		c.queue_free()
@@ -289,6 +343,7 @@ func set_idx(idx_new=0):
 
 
 func _edit_activate(flag):
+	_update_note_row()
 	time_beg.edit_activate(flag)
 	time_end.edit_activate(flag)
 	for it in sel_activities.get_children():
@@ -383,6 +438,7 @@ func _on_button_edit_toggled(toggled_on: bool) -> void:
 func _on_button_delete_pressed() -> void:
 	var l2 = Data.node_log.log2
 	var before: Dictionary = l2.collect()
+	var before_notes: Dictionary = l2.collect_notes()
 	var day: String = Data.year_month_day
 	update_times()
 	var names := []
@@ -395,4 +451,4 @@ func _on_button_delete_pressed() -> void:
 		text += " · " + ", ".join(names)
 	self.queue_free()
 	l2.auto_save()
-	UndoToast.show_change(text, func(): l2.restore_day(day, before))
+	UndoToast.show_change(text, func(): l2.restore_day(day, before, before_notes))
