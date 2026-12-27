@@ -263,6 +263,7 @@ var _glow_rect: TextureRect = null
 func _place_glow() -> void:
 	if _glow_rect == null:
 		return
+	_glow_rect.visible = value != null  # no glow while no value is set
 	var range_v: float = slider.max_value - slider.min_value
 	var ratio: float = 0.0 if range_v <= 0.0 else (slider.value - slider.min_value) / range_v
 	var end_x: float = MIN_OFFSET + ratio * (slider.size.x - MIN_OFFSET)
@@ -332,6 +333,7 @@ func set_symptom(id_new, label_text, min_value, max_value, positive_new, value_n
 func _update_color():
 	_update_color_smiley()
 	_apply_unit()
+	_place_glow()
 
 
 ## A custom unit (e.g. "kg", "°C", "💧") replaces the value-dependent smiley and stays the same for every value.
@@ -349,6 +351,7 @@ func _update_color_smiley():
 	if value == null:
 		final.text = "😄"
 		final.self_modulate = Color(1,1,1,0)
+		grabber_area.bg_color = Color(1, 1, 1, 0)  # empty bar while no value is set
 		return
 	else:
 		final.self_modulate = Color(1,1,1,1)
