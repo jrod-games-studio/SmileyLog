@@ -129,7 +129,7 @@ func _structure_signature() -> String:
 	var parts := []
 	for s in Store.set1_ids_sorted(Data.set1, true):
 		var f: Dictionary = Data.set1[s]
-		parts.append([s, f.label, f.min, f.max, f.positive, str(f.get("group", ""))])
+		parts.append([s, f.label, f.min, f.max, f.positive, str(f.get("group", "")), str(f.get("unit", ""))])
 	return JSON.stringify([parts, Store.load_groups().log1, Data.lang])
 
 

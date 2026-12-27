@@ -38,10 +38,21 @@ func _ready() -> void:
 	Data.node_mod = node_mod
 	Data.node_chart = node_chart
 	Data.node_export = node_export
+	_swap_nav_order()
 	_set_style()
 	_setup_safe_area()
 	_activate_scene(["Log", "Chart", "Mod", "Export"][clamp(Data.menu_after_reload, 1, 4) - 1])
 	Data.menu_after_reload = 1
+
+
+## Menu order: Log, Setup, Insights, More (the scene file has Insights before Setup).
+func _swap_nav_order() -> void:
+	var hb: Node = button_chart.get_parent()
+	var ic := button_chart.get_index()
+	var im := button_mod.get_index()
+	if im > ic:
+		hb.move_child(button_mod, ic)
+		hb.move_child(button_chart, im)
 
 
 func _set_style():

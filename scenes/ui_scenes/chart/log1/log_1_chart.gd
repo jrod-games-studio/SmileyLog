@@ -62,13 +62,15 @@ func activate():
 
 func _fill_dropdown() -> void:
 	dropdown_items.clear()
-	var active := Store.set1_ids_sorted(Data.set1, true)
+	var active := Store.set1_ids_display(Data.set1, true)
 	var all_ids := Store.set1_ids_sorted(Data.set1, false)
 	dropdown_items.append([NOTES_KEY, "📝  All text notes"])
 	dropdown_items.append([CORR_KEY, "🔗  Correlations"])
-	dropdown_items.append([null, "Trackers"])
-	for id in active:
-		dropdown_items.append([id, Data.set1[id].label])
+	# same order as the list in tab 1: ungrouped trackers, then each group
+	for sec in Store.set1_sections(Data.set1, true):
+		dropdown_items.append([null, "Trackers" if sec.id == "" else sec.name])
+		for id in sec.ids:
+			dropdown_items.append([id, Data.set1[id].label])
 	var hidden := all_ids.filter(func(i): return not (i in active))
 	if not hidden.is_empty():
 		dropdown_items.append([null, "Hidden trackers"])

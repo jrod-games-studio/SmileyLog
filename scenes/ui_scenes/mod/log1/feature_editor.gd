@@ -24,6 +24,7 @@ var symbol_edit: LineEdit
 var name_edit: LineEdit
 var min_edit: LineEdit
 var max_edit: LineEdit
+var unit_edit: LineEdit
 var type_box: VBoxContainer
 var type_hint: Label
 var group_btn: Button
@@ -111,6 +112,20 @@ func _build() -> void:
 	rr.add_child(UI.label("to", 34))
 	rr.add_child(max_edit)
 	v.add_child(rr)
+
+	# unit
+	v.add_child(UI.dim_label("Unit (optional)", 30))
+	unit_edit = LineEdit.new()
+	unit_edit.text = str(f.get("unit", ""))
+	unit_edit.placeholder_text = "kg, °C, h, 💧 …"
+	unit_edit.max_length = 8
+	unit_edit.emoji_menu_enabled = true
+	unit_edit.add_theme_font_size_override("font_size", 42)
+	unit_edit.custom_minimum_size = Vector2(0, 110)
+	v.add_child(unit_edit)
+	var unit_hint := UI.dim_label("Shown at the right of the slider instead of the smiley and stays the same for every value.", 26)
+	unit_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(unit_hint)
 
 	# group
 	v.add_child(UI.dim_label("Group", 30))
@@ -214,6 +229,11 @@ func _save() -> void:
 		f.erase("symbol")
 	f["min"] = mn
 	f["max"] = mx
+	var u := unit_edit.text.strip_edges()
+	if u == "":
+		f.erase("unit")
+	else:
+		f["unit"] = u
 	f["active"] = visible_check.button_pressed
 	var gid: String = group_sel
 	if gid == "":
