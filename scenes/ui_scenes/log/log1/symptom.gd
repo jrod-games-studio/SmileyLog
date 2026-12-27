@@ -186,11 +186,11 @@ func _set_button_style(corner=20, border=8):
 	button_notes.add_theme_stylebox_override("focus", focus)
 
 
-const GLOW_SIZE := 110  # px; ~1.85 x the bar thickness (60 px), the same ratio as before the bars got thicker
+const GLOW_SIZE := 88  # px; ~1.85 x the bar thickness (60 px), the same ratio as before the bars got thicker
 # The bar is never shorter than this, so the glow at the minimum value does not sit in front of the bar.
 # Grabber is MIN_OFFSET wide (travel shrinks by that), the bar fill is extended by half of it to the right.
 const MIN_OFFSET := 26
-const GLOW_SHIFT := 22  # px the glow sits to the left of the bar end, inside the rounded tip
+const GLOW_SHIFT := 18  # px the glow sits to the left of the bar end, inside the rounded tip
 static var _glow: Texture2D = null
 
 
