@@ -17,6 +17,7 @@ var min = 0
 var max = 0
 var id = ""
 var positive = 0
+var unit := ""  # optional fixed text/emoji shown instead of the value smiley
 
 var slider_style = null
 var grabber_area = null
@@ -309,6 +310,7 @@ func set_symptom(id_new, label_text, min_value, max_value, positive_new, value_n
 	
 	_user_ready = true
 	positive = positive_new
+	unit = str(Data.set1.get(id_new, {}).get("unit", "")).strip_edges()
 	#if positive == 0:
 		#A.text = "😄"
 		#B.text = "😢"
@@ -328,6 +330,21 @@ func set_symptom(id_new, label_text, min_value, max_value, positive_new, value_n
 
 
 func _update_color():
+	_update_color_smiley()
+	_apply_unit()
+
+
+## A custom unit (e.g. "kg", "°C", "💧") replaces the value-dependent smiley and stays the same for every value.
+func _apply_unit() -> void:
+	if unit == "":
+		return
+	final.text = unit
+	final.self_modulate = Color(1, 1, 1, 1)
+	final.add_theme_color_override("font_color", Data.color_font_dim)
+	final.add_theme_font_size_override("font_size", 100 if unit.length() <= 2 and unit.unicode_at(0) > 0x2000 else 44)
+
+
+func _update_color_smiley():
 	
 	if value == null:
 		final.text = "😄"

@@ -149,6 +149,34 @@ static func set1_ids_sorted(set1: Dictionary, only_active := false) -> Array:
 	return ids
 
 
+## Same order as the daily list in tab 1: ungrouped trackers first, then each group (in group order);
+## inside a group by position. Returns [{"id": "", "name": "", "ids": [...]}, ...] (empty sections left out).
+static func set1_sections(set1: Dictionary, only_active := false) -> Array:
+	var groups: Array = load_groups().log1
+	var known := {}
+	var sections := [{"id": "", "name": "", "ids": []}]
+	for g in groups:
+		known[g.id] = true
+		sections.append({"id": g.id, "name": str(g.name), "ids": []})
+	for s in set1_ids_sorted(set1, only_active):
+		var gid := str(set1[s].get("group", ""))
+		var target: Dictionary = sections[0]
+		if known.has(gid):
+			for sec in sections:
+				if sec.id == gid:
+					target = sec
+		target.ids.append(s)
+	return sections.filter(func(sec): return not sec.ids.is_empty())
+
+
+## Flat id list in the order of tab 1.
+static func set1_ids_display(set1: Dictionary, only_active := false) -> Array:
+	var out := []
+	for sec in set1_sections(set1, only_active):
+		out.append_array(sec.ids)
+	return out
+
+
 static func set2_ids(set2: Dictionary, include_hidden := true) -> Array:
 	var ids := []
 	for k in set2:
