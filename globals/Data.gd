@@ -60,6 +60,7 @@ var folder_logs = current_user + "/logs" # TODO delete
 var folder_logs2 = current_user + "/logs2" # TODO delete
 var folder_log1 = current_user + "/log1"
 var folder_log2 = current_user + "/log2"
+var folder_log2_notes = current_user + "/log2_notes"  # optional notes of timeline cards: {"hhmm-hhmm": "text"} per day
 var folder_settings = current_user + "/settings"
 var folder_exports = current_user + "/exports"
 var folder_imports = current_user + "/imports"

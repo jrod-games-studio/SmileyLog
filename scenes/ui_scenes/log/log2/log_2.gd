@@ -7,6 +7,7 @@ var flag_first_time = true
 var is_up2date = false
 var is_building = false
 var _rebuild_pending := false
+var notes := {}  # notes of the current day: {"hhmm-hhmm": "text"}
 
 var ITEM = preload("res://scenes/ui_scenes/log/log2/activity.tscn")
 
@@ -84,7 +85,7 @@ func _build_items_async(cards: Array = []) -> void:
 	for i in cards.size():
 		if i < total:
 			var t = _split_time(keys[i])
-			cards[i].reuse(t[0], t[1], t[2], t[3], Data.activity_dict[keys[i]])
+			cards[i].reuse(t[0], t[1], t[2], t[3], Data.activity_dict[keys[i]], str(notes.get(keys[i], "")))
 		else:
 			list_node.remove_child(cards[i])
 			cards[i].queue_free()
@@ -136,6 +137,7 @@ func _add_item(a):
 	var t = _split_time(a)
 	new_item.set_times(t[0], t[1], t[2], t[3])
 	new_item.add_sel_activities(Data.activity_dict[a])
+	new_item.set_note(str(notes.get(a, "")))
 
 func _add_scroll_spacer():
 	# if spacer already there, remove it (because maybe new item is after it)
@@ -221,12 +223,41 @@ func load_log2(year_month_day_new: String):
 func load_data(year_month_day_new: String):
 	var log2_dict = load_log2(year_month_day_new)
 	Data.activity_dict = log2_dict
+	notes = load_notes(year_month_day_new)
 	
 	#print("Activity Dict:")
 	#print(Data.activity_dict)
 	
 	# 2) load symptom collection (=settings)
 	load_set2()
+
+
+## Notes of the timeline cards of one day (optional, in their own folder so that the activity files keep their format)
+func load_notes(day: String) -> Dictionary:
+	var path: String = OS.get_user_data_dir() + "/" + Data.folder_log2_notes + "/" + day + ".json"
+	if not FileAccess.file_exists(path):
+		return {}
+	var d = SafeJSON.load_json(path)
+	return d if typeof(d) == TYPE_DICTIONARY else {}
+
+
+## The notes of the cards as {"hhmm-hhmm": "text"} (only cards with a note)
+func collect_notes() -> Dictionary:
+	var d := {}
+	for child in _cards():
+		if child.note.strip_edges() != "":
+			child.update_times()
+			d[child.time] = child.note
+	return d
+
+
+func _save_notes(d: Dictionary) -> void:
+	var path: String = OS.get_user_data_dir() + "/" + Data.folder_log2_notes + "/" + Data.year_month_day + ".json"
+	if d.is_empty():
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+		return
+	Data.save_to_file(d, Data.folder_log2_notes, Data.year_month_day + ".json")
 
 
 func _convert_all_logs_to_new_format():
@@ -261,14 +292,17 @@ func collect() -> Dictionary:
 func save_data():
 	var filename_new = Data.year_month_day + ".json"
 	Data.save_to_file(collect(), Data.folder_log2, filename_new)
+	notes = collect_notes()
+	_save_notes(notes)
 	save_set2()
 
 
 ## Undo: puts a saved state of a day back (only if that day is still shown)
-func restore_day(day: String, d: Dictionary) -> void:
+func restore_day(day: String, d: Dictionary, notes_before := {}) -> void:
 	if Data.year_month_day != day or is_building:
 		return
 	Data.activity_dict = d.duplicate(true)
+	notes = notes_before.duplicate(true)
 	is_building = true
 	await _build_items_async(_cards())
 	save_data()

@@ -178,6 +178,12 @@ func pack_all_days_to_json() -> Dictionary:
 			var d = Data.load_from_file_1(folder + "/" + f)
 			if typeof(d) == TYPE_DICTIONARY:
 				pair[1][f.replace(".json", "")] = d
+	var all_notes := {}
+	var notes_folder: String = OS.get_user_data_dir() + "/" + Data.folder_log2_notes
+	for f in Data.get_sorted_filenames(notes_folder):
+		var nd = Data.load_from_file_1(notes_folder + "/" + f)
+		if typeof(nd) == TYPE_DICTIONARY and not nd.is_empty():
+			all_notes[f.replace(".json", "")] = nd
 	var set1 := Store.read_settings("set1.json")
 	if set1.is_empty():
 		set1 = Data.set1.duplicate_deep()
@@ -187,6 +193,7 @@ func pack_all_days_to_json() -> Dictionary:
 	return {
 		"log1": all1,
 		"log2": all2,
+		"log2_notes": all_notes,  # optional (added later; older backups don't have it)
 		"set1": set1,
 		"set2": set2,
 		"groups": Store.load_groups(),
@@ -343,6 +350,11 @@ func extract_file_to_logs(dataset: Dictionary) -> void:
 		Data.save_to_file(dataset.log1[time], Data.folder_log1, str(time) + ".json")
 	for time in dataset.log2:
 		Data.save_to_file(dataset.log2[time], Data.folder_log2, str(time) + ".json")
+	Data.delete_all_files_of_folder(OS.get_user_data_dir() + "/" + Data.folder_log2_notes)
+	if dataset.has("log2_notes") and typeof(dataset.log2_notes) == TYPE_DICTIONARY:
+		for day in dataset.log2_notes:
+			if typeof(dataset.log2_notes[day]) == TYPE_DICTIONARY and str(day).length() == 8:
+				Data.save_to_file(dataset.log2_notes[day], Data.folder_log2_notes, str(day) + ".json")
 	Data.save_to_file(dataset.set1, Data.folder_settings, "set1.json")
 	Data.save_to_file(dataset.set2, Data.folder_settings, "set2.json")
 	if dataset.has("groups") and typeof(dataset.groups) == TYPE_DICTIONARY:
