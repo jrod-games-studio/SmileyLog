@@ -190,6 +190,7 @@ const GLOW_SIZE := 88  # px; ~1.85 x the bar thickness (60 px), the same ratio a
 # The bar is never shorter than this, so the glow at the minimum value does not sit in front of the bar.
 # Grabber is MIN_OFFSET wide (travel shrinks by that), the bar fill is extended by half of it to the right.
 const MIN_OFFSET := 26
+const GLOW_ALPHA := 0.5  # opacity of the glow
 const GLOW_SHIFT := 18  # px the glow sits to the left of the bar end, inside the rounded tip
 static var _glow: Texture2D = null
 
@@ -249,6 +250,7 @@ func _set_slider_style():
 		_glow_rect = TextureRect.new()
 		_glow_rect.texture = _glow_texture()
 		_glow_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_glow_rect.modulate.a = GLOW_ALPHA
 		_glow_rect.size = Vector2(GLOW_SIZE, GLOW_SIZE)
 		slider.add_child(_glow_rect)
 		slider.value_changed.connect(func(_v): _place_glow())
