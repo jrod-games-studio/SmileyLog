@@ -257,6 +257,7 @@ func _save_notes(d: Dictionary) -> void:
 		for p in [path, path + ".bak"]:
 			if FileAccess.file_exists(p):
 				DirAccess.remove_absolute(p)
+		Store.forget(path)
 		return
 	Data.save_to_file(d, Data.folder_log2_notes, Data.year_month_day + ".json")
 

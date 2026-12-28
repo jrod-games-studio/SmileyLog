@@ -6,6 +6,7 @@ const RANGES := [["d", "D"], ["w", "W"], ["m", "M"], ["y", "Y"], ["all", "All"]]
 static var sel_range := "d"
 
 var is_up2date = false
+var _built_version := -1  # Store.version the page was drawn from (data saved in another tab -> redraw)
 var body: VBoxContainer
 var scroll: ScrollContainer
 var rows: DayRowsChart
@@ -31,10 +32,11 @@ func _ready() -> void:
 
 func activate():
 	self.show()
-	if not is_up2date:
+	if not is_up2date or _built_version != Store.version:
 		Data.node_log.log2.load_data(Data.year_month_day)
 		_rebuild()
 		is_up2date = true
+		_built_version = Store.version
 
 
 func _rebuild() -> void:
