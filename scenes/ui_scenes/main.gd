@@ -45,12 +45,13 @@ func _ready() -> void:
 	Data.menu_after_reload = 1
 
 
-## Menu order: Log, Setup, Insights, More (the scene file has Insights before Setup).
+## Menu order: Log, Setup, Insights, More (default) or Log, Insights, Setup, More (setting in tab 4;
+## the scene file has Insights before Setup).
 func _swap_nav_order() -> void:
 	var hb: Node = button_chart.get_parent()
 	var ic := button_chart.get_index()
 	var im := button_mod.get_index()
-	if im > ic:
+	if (Data.menu_order == "setup") == (im > ic):
 		hb.move_child(button_mod, ic)
 		hb.move_child(button_chart, im)
 
