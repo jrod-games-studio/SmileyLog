@@ -2,6 +2,9 @@ extends Node
 
 # SmileyLog – daily tracker & journal (formerly "SymptomTracker")
 
+## App version shown at the bottom of tab 4 (set this for every release)
+var version := "10"
+
 var node_main = null
 var node_log = null
 var node_log_note = null
