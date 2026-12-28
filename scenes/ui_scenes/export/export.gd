@@ -105,6 +105,9 @@ func _build() -> void:
 	priv.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	priv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(priv)
+	var ver := UI.dim_label(tr("Version %s") % Data.version, 26)
+	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(ver)
 
 
 func _open_data_menu() -> void:
