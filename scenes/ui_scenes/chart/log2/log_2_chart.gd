@@ -53,6 +53,7 @@ func _rebuild() -> void:
 		pie.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		body.add_child(pie)
 		pie.set_day(Data.year_month_day)
+		_add_day_notes(Data.year_month_day)
 	else:
 		var card := UI.panel(Data.color_sep2, 40, 20)
 		rows = DayRowsChart.new()
@@ -60,7 +61,7 @@ func _rebuild() -> void:
 		body.add_child(card)
 		rows.set_days(keys)
 		rows.span_tapped.connect(_on_span_tapped)
-		var hint := UI.dim_label("Tap a colored block to see what happened", 28)
+		var hint := UI.dim_label("Tap a colored block to see what happened  ·  ● = note", 28)
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body.add_child(hint)
 	body.add_child(_stats_card(keys))
@@ -99,6 +100,11 @@ func _on_span_tapped(key: String, span: Dictionary) -> void:
 	_pop_box.add_child(head)
 	for id in span.ids:
 		_pop_box.add_child(_activity_line(id, ""))
+	if str(span.get("note", "")) != "":
+		var nl := UI.label(str(span.note), 32)
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nl.custom_minimum_size.x = min(760.0, rows.size.x - 60.0)
+		_pop_box.add_child(UI.margin(nl, 0, 8, 0, 0))
 	popup.reset_size()
 	var ps := popup.get_combined_minimum_size()
 	var i := rows.keys.find(key)
@@ -106,6 +112,36 @@ func _on_span_tapped(key: String, span: Dictionary) -> void:
 	if y + ps.y > rows.size.y:
 		y = rows.row_y(i) - ps.y - 12
 	popup.position = Vector2(clamp(rows.bar_x((span.from + span.to) * 0.5) - ps.x * 0.5, 0.0, max(0.0, rows.size.x - ps.x)), max(0.0, y))
+
+
+## Day view: the notes of the time spans under the clock
+func _add_day_notes(key: String) -> void:
+	var spans := Store.day_spans(key).filter(func(sp): return sp.note != "")
+	if spans.is_empty():
+		return
+	var card := UI.panel(Data.color_sep2, 40, 26)
+	var v := UI.vbox(22)
+	v.add_child(UI.label("Notes", 38))
+	for sp in spans:
+		var item := UI.vbox(4)
+		var head := UI.hbox(10)
+		head.add_child(UI.label("🕒 %s–%s" % [_hhmm(sp.from), _hhmm(sp.to)], 28, Data.color_area))
+		var names := []
+		for id in sp.ids:
+			if Data.set2.has(id):
+				names.append(UI.split_entry(Data.set2[id])[1])
+		var al := UI.label(", ".join(names), 28, Data.color_font_dim)
+		al.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		al.clip_text = true
+		al.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		head.add_child(al)
+		item.add_child(head)
+		var t := UI.label(sp.note, 33)
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		item.add_child(t)
+		v.add_child(item)
+	card.add_child(v)
+	body.add_child(card)
 
 
 func _activity_line(id: String, right_text: String) -> Control:

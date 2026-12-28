@@ -110,6 +110,17 @@ func _draw() -> void:
 				draw_rect(Rect2(x0, y + stripe * j, x1 - x0, stripe), c)
 			if k == selected_key and s.from == selected_from:
 				draw_rect(Rect2(x0 - 2, y - 3, x1 - x0 + 4, row_h + 6), Data.color_font, false, 3.0)
+		# note markers (drawn on top of all blocks of the row)
+		for s in spans_by_day[k]:
+			if str(s.get("note", "")) == "":
+				continue
+			var x0n := bar_x(s.from)
+			var x1n: float = max(bar_x(s.to), x0n + 2.0)
+			var r: float = clamp(row_h * 0.2, 3.0, 9.0)
+			var cx: float = max(x0n + r + 1.0, x1n - r - 3.0) if x1n - x0n > 2.0 * r + 4.0 else (x0n + x1n) * 0.5
+			var cy: float = y + r + 2.0 if row_h >= 4.0 * r else y + row_h * 0.5
+			draw_circle(Vector2(cx, cy), r + 2.0, Data.color_sep2)
+			draw_circle(Vector2(cx, cy), r, Data.color_font)
 
 
 ## Span at (or nearest to) a position; returns [key, span] or [] if the row is empty
