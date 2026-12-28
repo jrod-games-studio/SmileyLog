@@ -79,6 +79,9 @@ func _build() -> void:
 		Data.lang = k
 		Lang.apply(k)
 		_save_and_reload(), 30))
+	_setting(a, "Second menu button", UI.segmented([["setup", "Setup"], ["insights", "Insights"]], Data.menu_order, func(k):
+		Data.menu_order = k
+		_save_and_reload(), 30))
 	_setting(a, "Text under the menu icons", UI.segmented([["1", "Show"], ["0", "Hide"]], "1" if Data.show_labels else "0", func(k):
 		Data.show_labels = k == "1"
 		_save_and_reload(), 30))
