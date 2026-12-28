@@ -21,6 +21,7 @@ const AGG_FOR_RANGE := {"w": ["day"], "m": ["day", "week"], "y": ["day", "week",
 var buckets: Array = []  # in averaged mode: [{label, from, to, avg, n, notes}]
 
 var is_up2date = false
+var _built_version := -1  # Store.version the page was drawn from (data saved in another tab -> redraw)
 var dropdown: Button
 var dropdown_items: Array = []  # [id, text] for the picker
 var body: VBoxContainer
@@ -53,11 +54,12 @@ func _ready() -> void:
 
 func activate():
 	self.show()
-	if not is_up2date:
+	if not is_up2date or _built_version != Store.version:
 		Data.node_log.log1.load_data(Data.year_month_day)
 		_fill_dropdown()
 		_rebuild_body()
 		is_up2date = true
+		_built_version = Store.version
 
 
 func _fill_dropdown() -> void:
