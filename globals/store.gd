@@ -128,6 +128,11 @@ static func log2_day(key: String) -> Dictionary:
 	return _load(OS.get_user_data_dir() + "/" + Data.folder_log2 + "/" + key + ".json")
 
 
+## Notes of the timeline cards of one day: {"hhmm-hhmm": "text"}
+static func log2_notes_day(key: String) -> Dictionary:
+	return _load(OS.get_user_data_dir() + "/" + Data.folder_log2_notes + "/" + key + ".json")
+
+
 static func read_settings(name: String) -> Dictionary:
 	var path: String = OS.get_user_data_dir() + "/" + Data.folder_settings + "/" + name
 	if not FileAccess.file_exists(path):
@@ -253,6 +258,7 @@ static func parse_span(key: String) -> Array:
 static func day_spans(key: String) -> Array:
 	var out := []
 	var d := log2_day(key)
+	var nd := log2_notes_day(key)
 	for t in d:
 		if typeof(d[t]) != TYPE_ARRAY or d[t].is_empty():
 			continue
@@ -266,7 +272,7 @@ static func day_spans(key: String) -> Array:
 		var ids := []
 		for x in d[t]:
 			ids.append(str(x))
-		out.append({"from": a, "to": b, "ids": ids})
+		out.append({"from": a, "to": b, "ids": ids, "note": str(nd.get(t, "")).strip_edges()})
 	out.sort_custom(func(x, y): return x.from < y.from)
 	return out
 

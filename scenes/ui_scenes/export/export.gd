@@ -436,7 +436,7 @@ static func build_csv_timeline(sep := ";") -> String:
 	var groups := {}
 	for g in Store.load_groups().log2:
 		groups[g.id] = g.name
-	var lines := [sep.join(["date", "weekday", "start", "end", "minutes", "activity_id", "activity", "group"])]
+	var lines := [sep.join(["date", "weekday", "start", "end", "minutes", "activity_id", "activity", "group", "note"])]
 	var folder: String = OS.get_user_data_dir() + "/" + Data.folder_log2
 	for f in Data.get_sorted_filenames(folder):
 		var key: String = f.replace(".json", "")
@@ -448,5 +448,5 @@ static func build_csv_timeline(sep := ";") -> String:
 				var lab: String = str(a.get("label", "#" + id)) if typeof(a) == TYPE_DICTIONARY else "#" + id
 				var grp := str(groups.get(a.get("group", ""), "")) if typeof(a) == TYPE_DICTIONARY else ""
 				lines.append(sep.join([_date_iso(key), Store.weekday_name(key), "%02d:%02d" % [s.from / 60, s.from % 60],
-					"24:00" if s.to >= 1440 else "%02d:%02d" % [s.to / 60, s.to % 60], str(s.to - s.from), id, _csv_escape(lab, sep), _csv_escape(grp, sep)]))
+					"24:00" if s.to >= 1440 else "%02d:%02d" % [s.to / 60, s.to % 60], str(s.to - s.from), id, _csv_escape(lab, sep), _csv_escape(grp, sep), _csv_escape(s.note, sep)]))
 	return "\n".join(lines) + "\n"

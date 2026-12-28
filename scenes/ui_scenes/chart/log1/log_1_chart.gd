@@ -640,6 +640,8 @@ func _build_notes_list(keys: Array, feature_ids: Array, show_empty_hint: bool) -
 			var e = day.get(id, {})
 			if typeof(e) == TYPE_DICTIONARY and str(e.get("n", "")).strip_edges() != "":
 				entries.append([id, e])
+		if show_empty_hint:  # "All text notes": also the notes of the timeline
+			entries.append_array(_span_note_entries(key))
 		if entries.is_empty():
 			continue
 		if not header_added and not show_empty_hint:
@@ -652,6 +654,21 @@ func _build_notes_list(keys: Array, feature_ids: Array, show_empty_hint: bool) -
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body.add_child(UI.margin(l, 0, 80, 0, 0))
 	body.add_child(UI.spacer(0, 120))
+
+
+## Timeline notes of a day as note entries ["__span__", {n, span, acts}]
+static func _span_note_entries(key: String) -> Array:
+	var out := []
+	for s in Store.day_spans(key):
+		if s.note == "":
+			continue
+		var names := []
+		for id in s.ids:
+			if Data.set2.has(id):
+				names.append(UI.split_entry(Data.set2[id])[1])
+		var to_txt := "24:00" if s.to >= 1440 else "%02d:%02d" % [s.to / 60, s.to % 60]
+		out.append(["__span__", {"n": s.note, "span": "%02d:%02d–%s" % [s.from / 60, s.from % 60, to_txt], "acts": ", ".join(names)}])
+	return out
 
 
 func _day_note_card(key: String, entries: Array, show_feature: bool) -> Control:
@@ -687,8 +704,23 @@ func _day_note_card(key: String, entries: Array, show_feature: bool) -> Control:
 	for en in entries:
 		var id: String = en[0]
 		var e: Dictionary = en[1]
-		var f: Dictionary = Data.set1.get(id, {"label": "?"})
 		var item := UI.vbox(4)
+		if id == "__span__":
+			var sh := UI.hbox(10)
+			var sl := UI.label("🕒 " + str(e.span), 28, Data.color_area)
+			sh.add_child(sl)
+			var al := UI.label(str(e.acts), 28, Data.color_font_dim)
+			al.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			al.clip_text = true
+			al.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			sh.add_child(al)
+			item.add_child(sh)
+			var st := UI.label(str(e.n), 33)
+			st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			item.add_child(st)
+			rv.add_child(item)
+			continue
+		var f: Dictionary = Data.set1.get(id, {"label": "?"})
 		if show_feature:
 			var head := UI.hbox(10)
 			var fl := UI.label(f.label, 28, Data.color_font_dim)

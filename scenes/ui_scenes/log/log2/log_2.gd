@@ -254,8 +254,9 @@ func collect_notes() -> Dictionary:
 func _save_notes(d: Dictionary) -> void:
 	var path: String = OS.get_user_data_dir() + "/" + Data.folder_log2_notes + "/" + Data.year_month_day + ".json"
 	if d.is_empty():
-		if FileAccess.file_exists(path):
-			DirAccess.remove_absolute(path)
+		for p in [path, path + ".bak"]:
+			if FileAccess.file_exists(p):
+				DirAccess.remove_absolute(p)
 		return
 	Data.save_to_file(d, Data.folder_log2_notes, Data.year_month_day + ".json")
 
