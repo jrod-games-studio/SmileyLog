@@ -2,24 +2,6 @@ extends Node
 
 # SmileyLog – daily tracker & journal (formerly "SymptomTracker")
 
-# TODO
-# csv export
-# test .json Import function.
-# better symptom edit (drag+drop), new window for edit attributes
-# maybe cathegories (sport, stress ect)
-# UI improvement: new buttons, 
-# UI improvments: smileys work on any phone?
-# UI improvements: menu icons
-# chart: add x and y axis. vertical lines every sunday
-#
-# add android plugin: google payment (or similar) that allows user to pay money as a donation
-
-# sleep duration: duration = (end - start + 24) % 24
-# func calc_sleep_hours(start_hour: float, end_hour: float) -> float:
-#    return fmod((end_hour - start_hour + 24.0), 24.0)
-
-# https://www.reddit.com/r/godot/comments/17rebyb/made_a_pie_chart_with_godot_here_is_the_code_and/
-
 var node_main = null
 var node_log = null
 var node_log_note = null
