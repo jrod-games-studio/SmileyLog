@@ -62,8 +62,7 @@ func _build_note_row() -> void:
 	note_icon = ic
 	note_label = UI.label("", 30, Data.color_font_dim)
 	note_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note_label.max_lines_visible = 3
+	note_label.clip_text = true  # one line preview; the button does not grow with its content
 	note_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	note_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(ic)
@@ -87,13 +86,12 @@ func _update_note_row() -> void:
 	var editing: bool = button_edit.button_pressed
 	note_row.visible = note != "" or editing
 	if note != "":
-		note_label.text = note
+		note_label.text = note.replace("\n", " ").strip_edges()
 		note_label.add_theme_color_override("font_color", Data.color_font)
-		note_row.custom_minimum_size.y = 0
 	else:
 		note_label.text = tr("Add note")
 		note_label.add_theme_color_override("font_color", Data.color_font_dim)
-		note_row.custom_minimum_size.y = 80
+	note_row.custom_minimum_size.y = 80
 
 
 func _fit_width() -> void:
