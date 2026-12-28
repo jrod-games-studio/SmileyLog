@@ -16,12 +16,12 @@ extends Control
 const KEEP_BACKUPS := 10
 const DONATION_URL := "https://www.paypal.com/donate/?hosted_button_id=CA42TDRX39B5A"
 ## Project homepage shown in the Google Play build (must not lead to a payment page,
-## see Google Play Payments policy). Change this to your own website later.
-const HOMEPAGE_URL := "https://jrod-games-studio.github.io/SmileyLog/"
+## see Google Play Payments policy).
+const HOMEPAGE_URL := "https://jrod-studio.de/SmileyLog/"
 ## Donation page with PayPal, GitHub Sponsors and Liberapay (only used by the F-Droid build)
-const FEEDBACK_URL := "https://jrod-games-studio.github.io/SmileyLog/feedback.html"
-const PRIVACY_URL := "https://jrod-games-studio.github.io/SmileyLog/privacy.html"
-const SUPPORT_URL := "https://jrod-games-studio.github.io/SmileyLog/support.html"
+const FEEDBACK_URL := "https://jrod-studio.de/SmileyLog/feedback.html"
+const PRIVACY_URL := "https://jrod-studio.de/SmileyLog/privacy.html"
+const SUPPORT_URL := "https://jrod-studio.de/SmileyLog/support.html"
 
 
 ## The F-Droid export preset sets the custom feature tag "fdroid".
